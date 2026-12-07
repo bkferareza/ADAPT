@@ -3,10 +3,10 @@
   "framework_version": "ADAPT-FW-0002",
   "files": {
     "adapt.py": "b86eee3f0667bda819d836ed50ed5b9c6b6a51834a44f158d8540c253df4e6c8",
-    "README.md": "9f80ced1ff9a4e1661a06b0d1322da6ecd48a811fb4c5df3605a214bc6d91cae",
+    "README.md": "a41e149c2e1e9d609fd01d3a939f9fe7dad4deaff6bb618a6ac9767991d56507",
     "supporting_modules/__init__.py": "80955242325b35a9f4e5ad4a1a1ed6ab75d108fd72a7ed1605d5023ca2db3deb",
     "supporting_modules/instance_inventory.json": "efe3357642cdd7df00f8d4bcab13c8415e6373390b812be78169d2b52f9c0f75",
-    "supporting_modules/operator.py": "ab2473795a969de4f40dc7a0baddbe5a2999fcb25300c9b0a870570432be10c6",
+    "supporting_modules/operator.py": "85800835b25c47194a58948b022fbbaab7eb6ba472436011b1bc5dd9b8098474",
     "supporting_modules/state_reader.py": "cdefc6c39ffe0c7543546638830a7d83242e6eaadbe542d1186ddbbc69b0853c"
   },
   "instance_files": {

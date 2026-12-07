@@ -45,13 +45,19 @@ log. ContextPack must agree with CONTEXT_PACK_REFERENCE and its headers.
 - Registry, identity, protected member prompt and handoff target all agree.
 - Handoff is from Director Lane, not self-addressed; exactly one ACTIVE handoff
   targets the workcell. A bounded scan of ACTIVE is allowed for this guardrail.
+  Its HO-ID is unique and absent from CONSUMED/ and ARCHIVE/ terminal history;
+  copying a terminal record into ACTIVE/ or changing its status cannot restore it.
 - Scope, ACTIVE decision rows and approval record exist and agree with binding.
   PROTECTED_DEFAULT additionally requires affected-file entries for each path.
 - Context headers match; its File Integrity table declares current SHA256 for
   handoff, scope, identity, member prompt, blueprint, decisions and source document.
   No hash is substituted or invented by the operator CLI.
-  If LastContextDelta is not NONE, v1 returns BLOCKED because delta applicability
-  and refresh acceptance are not deterministically bound by this subset.
+  If LastContextDelta is an actual CD-ID, the pack declares exactly that ID in
+  REVIEWED_CONTEXT_DELTA and File Integrity includes its existing delta artifact,
+  whose CONTEXT_DELTA_ID and current SHA256 agree. Otherwise return BLOCKED.
+  This verifies the recorded review binding and byte freshness, not the semantic
+  adequacy or authenticity of the Steward's review. A new unreviewed delta or
+  changed required artifact still blocks; no execution authority follows.
 - Active registers agree with control-plane IDs. Open/unresolved rows cause
   BLOCKED when deterministic work-item applicability cannot be established;
   this conservative refusal is not a claim that unrelated blockers halt all work.

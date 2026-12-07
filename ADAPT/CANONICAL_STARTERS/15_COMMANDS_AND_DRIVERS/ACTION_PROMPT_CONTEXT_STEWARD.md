@@ -18,8 +18,8 @@ Rule 14, "Purpose B completion: bounded recovery context assembly". Only after
 its activation and full eligibility does the named delegated recovery writer
 use its recovery lane basis, selection/schema, CP/CD/index/stale/trace write
 limits and completion handoff instead of this ordinary dispatch. In particular
-it never uses builder step 4's CP-ID/PENDING_DELTA trace write or automatic
-refresh routing. No ordinary command invocation enables recovery authority.
+it uses only its declared recovery index/trace write set, never ordinary
+automatic refresh routing. No ordinary command invocation enables recovery authority.
 The ordinary workflow below remains applicable to all normal Context Steward work.
 
 Every Context Steward action follows the 13-step Atomic Handoff Dispatch protocol. You are not exempt.
@@ -51,10 +51,26 @@ still requires it.
 
 ## Context Steward Authority
 
+For ordinary selection, assembly and refresh, apply CONTEXT_RULES.md's current
+canonical preparation basis. A missing downstream pack does not require that
+same pack before the Steward can prepare it. The first ordinary post-registration
+checks below apply to that first transition only; later independently lawful
+requests use current source/completion evidence, never a reactivated first
+request or reused initial authorization. Incomplete promotion, uncertain
+authority, missing required evidence and all other applicable STOPs still block.
+
+Throughout this suite, "active handoff" means the actual unique ACTIVE request
+being prepared or the lawfully bound workcell task identified by that request.
+For a lane-only request it is not an instruction to populate ActiveHandoff or
+invent ActiveWorkcell. Use the explicit request's bounded lane scope within
+existing permissions; a workcell scope contract is required only when the task
+actually binds a workcell. Without either applicable scope basis, STOP. All
+underlying execution, approval and assignment checks remain with the consumer.
+
 For ordinary context supporting an approved Onboard request, apply the bounded
 lane scope in ACTION_PROMPT_ONBOARDING.md. Use the registered source, actual
 Director request/handoff, Gate 3 and scope evidence; no development workcell is
-invented. Index CP-ID in CONTEXT_INDEX.md instead of the builder's step 4 below;
+invented. Index CP-ID in CONTEXT_INDEX.md under the builder's step 4 below;
 LastContextDelta contains only the actual CD-ID. No Authority field is written.
 
 For the first ordinary pack after registration, follow SOURCE_AUTHORITY_POLICY.md,
@@ -62,8 +78,8 @@ First-Promotion Initial Context Basis, first ordinary context procedure. The exp
 Director handoff in ACTIVE/ addressed to Context Steward supplies the lane-only
 scope to recovery, sizing, selection and assembly agents while ActiveWorkcell
 and ActiveHandoff stay NONE. Use the registered version and existing self-assembly
-rule; the initial basis is already consumed. Index the CP-ID in CONTEXT_INDEX.md:
-for this transition this replaces the builder's step 4 below. LastContextDelta
+rule; the initial basis is already consumed. Index the CP-ID in CONTEXT_INDEX.md
+under the builder's step 4 below. LastContextDelta
 contains the real processed/produced CD-ID, never CP-ID or PENDING_DELTA. No
 Authority field is written; ordinary evidence/delta/delivery and STOP still apply.
 
@@ -127,7 +143,7 @@ Reconstructs the current authoritative state of the ADAPT instance from the cont
 **Actions**
 1. Read the control plane fully. Record all field values.
 2. Validate the control plane for internal consistency (see CONTROL_PLANE_SCHEMA.md consistency rules). Record any inconsistencies as a separate finding.
-3. Locate the active handoff from the `ActiveHandoff` field. Read it and confirm it is still in ACTIVE status.
+3. Locate the actual current request under the preparation basis above, or the workcell task bound by `ActiveHandoff`. Confirm its unique ACTIVE identity and absence from terminal history; a lane-only request leaves ActiveHandoff and ActiveWorkcell unchanged.
 4. Identify the `CurrentAuthority` from the control plane. Confirm it matches the active handoff's target.
 5. Read open gaps from GAP_REGISTER.md and open blockers from BLOCKER_REGISTER.md. Summarize the current impediments.
 6. Read the most recent DECISION_LOG.md entries (last 5 or since the last consolidation, whichever is fewer) to understand recent governance actions.
@@ -168,7 +184,7 @@ Estimates the context and work scope needed for the next bounded action. Produce
 
 **Actions**
 1. Read the active handoff. Identify: number of business items or tasks referenced, number of lanes or workcells involved, whether integration or QA review is required, whether the action involves a milestone boundary.
-2. Read the scope contract to understand the mutation surface and required artifact coverage.
+2. Read the required workcell scope contract, or the explicit lane-only request scope under the preparation basis, to understand the permitted surface and required artifact coverage.
 3. Apply the size tier criteria from CONTEXT_BUDGET_POLICY.md:
    - **XS**: one command, one artifact, no cross-lane context
    - **S**: one requirement, one scope contract, one template
@@ -189,7 +205,7 @@ Estimates the context and work scope needed for the next bounded action. Produce
 
 **Stop Conditions**
 - Active handoff is unreadable — cannot size; report to Director
-- Scope contract is missing — cannot determine mutation surface; report to Director, record GAP
+- Required workcell scope contract is missing, or the lane-only request has no explicit applicable scope — cannot determine permitted surface; report to Director, record GAP
 - Job is XL and no approval is on record — stop and emit approval request
 
 **Evidence Produced**
@@ -274,7 +290,7 @@ Assembles the traceable context pack (CP-ID) from the selected artifacts. The co
    - **Constraints**: non-obvious limits from source truth, contracts, or dependency map
    - **Exclusions**: brief note on what was not included and why
 3. Validate the pack is internally consistent: all referenced IDs exist, no artifact appears in both required and excluded sections.
-4. Record the CP-ID in the control plane `LastContextDelta` field (or note as `PENDING_DELTA` until the first delta is produced).
+4. Record the CP-ID in CONTEXT_INDEX.md, not LastContextDelta. LastContextDelta contains only an actual processed/produced CD-ID or NONE. Before delivery, record REVIEWED_CONTEXT_DELTA for the actual latest CD-ID reviewed and include that delta artifact in File Integrity with the required-artifact hashes. A later completion/delivery delta must be reviewed before sealing the delivery pack; use ID references and external completion hashes to avoid circular self-hashing. Never insert CP-ID or PENDING_DELTA into a delta field.
 
 **Outputs**
 - Assembled context pack artifact (CP-ID): a document the executing agent will read in full before acting
@@ -349,8 +365,8 @@ Proactively identifies superseded, conflicting, missing, or untraceable context 
 - `LastContextDelta` from control plane (to detect if new deltas were produced after the pack)
 
 **Actions**
-1. Compare the context pack assembly date against `LastContextDelta`. If a delta was produced after the pack, the pack is potentially stale.
-2. For each artifact referenced in the context pack, verify its current version (read the artifact and check its last-modified record). If the artifact has changed since the pack was assembled, flag it as stale.
+1. Resolve the actual CD-ID in LastContextDelta, verify the pack's REVIEWED_CONTEXT_DELTA matches it and check the delta's recorded impact. A new unreviewed delta requires refresh; an ID is not a timestamp and dates alone do not establish freshness.
+2. For every required artifact, verify its current source/version and exact File Integrity SHA256 at consumption. A changed required hash is stale even if a timestamp is unchanged.
 3. Check whether any decisions referenced in the pack have been superseded in DECISION_LOG.md.
 4. Check whether the source truth version referenced in the pack matches the current `SourceTruthVersion` in the control plane.
 5. Check whether any gaps listed in the pack as open have since been resolved.
@@ -362,7 +378,7 @@ Proactively identifies superseded, conflicting, missing, or untraceable context 
 - Recommendation: PROCEED_AS_IS / REFRESH_REQUIRED / BLOCK_AND_ESCALATE
 
 **Boundaries**
-- Must not block execution for minor staleness that does not affect the active task's scope — use judgment on materiality and document the reasoning.
+- Unrelated historical changes may be excluded with recorded impact review, but changed required artifacts, superseded authoritative source or an unreviewed latest delta must never be waived as minor.
 - Must not silently ignore stale artifacts — all staleness must be recorded, even if the recommendation is PROCEED_AS_IS.
 
 **Stop Conditions**
@@ -400,7 +416,7 @@ Delivers the assembled context pack or context delta to the requesting agent wit
    - **Limitations**: items that could not be included and why (missing artifacts, superseded versions, exclusions)
    - **Staleness Notes**: any staleness findings from the Stale Context Detector (even if PROCEED_AS_IS)
    - **Follow-Up Needs**: gaps or open questions the receiving agent should be aware of before acting
-3. Emit the handoff to the requesting agent.
+3. Recheck the latest actual Context Delta, required hashes and current request before delivery; seal any delivery-delta review without circular self-hashes. Emit a new handoff to the requesting agent and discharge the completed request once. Retain its terminal history, completion evidence and delta; neither handoff grants underlying execution authority.
 4. Record the context delivery in the handoff log (which agent received which CP-ID, at which timestamp).
 
 **Outputs**

@@ -48,8 +48,12 @@ are Director-bound atomic dispatch to exact Backend Developer or Frontend
 Developer identities. Other roles/commands/direct lane invocations are BLOCKED.
 
 Context File Integrity declares bounded artifact hashes; mismatch is BLOCKED.
-LastContextDelta must be NONE in the supported subset; later deltas require a
-Context Steward review that v1 cannot deterministically establish.
+If LastContextDelta is an actual CD-ID, the pack must declare exactly matching
+REVIEWED_CONTEXT_DELTA and include that delta artifact in File Integrity; its
+CONTEXT_DELTA_ID and current SHA256 must agree. Missing review or changed required
+hashes are BLOCKED. These mechanical bindings record a Steward review without
+authenticating its author or proving semantic completeness. Consumed/archived
+handoff identities cannot be reactivated by copying or editing an ACTIVE file.
 Recorded ACTIVE decisions and approval references are checked as pointers, not
 authenticated signatures. The invocation preview explicitly retains semantic
 scope, adequacy, guardrail and human authenticity checks for the receiving agent.

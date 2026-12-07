@@ -27,6 +27,13 @@ the registered version; failed assembly never reopens the initial basis.
 
 ## Trigger Conditions
 
+Ordinary Context Steward pack selection, assembly and refresh use only the
+bounded current canonical preparation basis in CONTEXT_RULES.md. Do not demand
+the pack being prepared as a prerequisite for that preparation. This supplies
+no authority for the underlying task; all source, request, scope, approval,
+history and other STOP requirements remain effective. First-promotion
+pre-registration eligibility is unchanged and consumed authority cannot reopen.
+
 Prospective FW-0006 recovery assembly only: evaluate GOVERNANCE_RULES.md,
 Rule 14, "Purpose B completion: bounded recovery context assembly" before
 ordinary pack triggers. Only its fully effective, installed, human-authorized
@@ -49,11 +56,11 @@ An archived recovery pack cannot satisfy ordinary context requirements.
 
 ### PASS
 
-The context pack is present, references a current source truth version, all artifacts are from the current version, and the context budget is within declared limits. Proceed with execution.
+The context pack is present, references the current registered source truth, has matching required-artifact hashes and an explicit review of the actual latest Context Delta, and the context budget is within declared limits. This passes the context condition only; execution still requires independent live authority, scope, approvals and handoff checks.
 
 ### WARN
 
-The context pack is partially complete or is approaching staleness (e.g., one artifact is from the prior source truth version but the relevant section has not changed). The AI agent must declare all known limitations explicitly in its output and in the next handoff artifact. Proceed with documented limitations only.
+An unrelated historical artifact may be excluded with a recorded impact review while every required input remains complete, current and hash-verified. Declare the limitation in the output and next handoff. WARN cannot permit a stale required artifact, a superseded authoritative source, a missing required input or an unreviewed latest delta.
 
 ### STOP_REQUIRED
 

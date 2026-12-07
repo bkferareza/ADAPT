@@ -11,7 +11,7 @@ These rules govern how context is assembled, used, validated, and retired within
 
 ## Rule 1 — Context Pack Required
 
-Every bounded ADAPT action requires a context pack assembled by the Context Steward. Ad-hoc context pulled directly from memory or training knowledge is not permitted as the basis for ADAPT actions.
+Every bounded ADAPT action requires a context pack assembled by the Context Steward, except for the exact preparation bases below. Ad-hoc context pulled directly from memory or training knowledge is not permitted as the basis for ADAPT actions.
 
 For only the eligible Initial Director designation stage of `Run Director intake`,
 ACTION_PROMPT_DIRECTOR.md supplies minimum setup evidence and the exact two-file
@@ -23,7 +23,34 @@ The separate first-promotion basis is SOURCE_AUTHORITY_POLICY.md, First-Promotio
 Initial Context Basis, for its eligible Director promotion and required completion
 evidence only. It is not a context pack. Rule 2 applies to every ordinary pack,
 including the first pack built by Context Steward after version registration
-using its existing self-assembly rule. No other bounded action is exempted.
+using its existing self-assembly rule. No underlying task is exempted.
+
+### Ordinary Context Steward preparation basis
+
+The Context Steward's bounded selection, assembly or refresh of a pack uses the
+current canonical state, registered source, actual current request and existing
+role/scope permissions as its preparation context. It does not require the new
+pack it is supposed to produce. The request must be a unique ACTIVE handoff
+addressed to Context Steward or an applicable human-issued registry command
+meeting that command's own prerequisites; a terminal handoff is historical
+provenance only. Missing source, uncertain authority/scope, conflicting requests,
+unresolved blockers applicable to preparation, or absent required artifacts still
+require STOP and routing. Preparation does not repair inconsistent state.
+
+This basis covers the first ordinary pack after completed source registration,
+and later ordinary preparation or refresh following completed actions. The
+first-promotion procedure remains the sole pre-registration basis. Its consumed
+authorization is neither required nor reusable for a later independently lawful
+request. A new request has its own current authority and scope; completed
+handoffs and exhausted initial authorizations remain terminal.
+
+Preparation changes only the context/index/staleness records, actual Context
+Delta, evidence and delivery handoff allowed by existing permissions. It does
+not approve the requested action, change assignments, mint product/governance
+mutation authority, fabricate ActiveWorkcell/ActiveHandoff bindings or reopen a
+STOP. The consuming lane verifies its own live authority, scope, approvals,
+handoff status and context freshness immediately before execution. A fresh pack
+is necessary context, not sufficient execution authorization.
 
 ## Rule 2 — Source Truth Version Reference
 
@@ -43,7 +70,7 @@ Context packs must declare scope explicitly: which items are included and which 
 
 ## Rule 4 — Stale Context Detection
 
-Stale context must be detected and excluded before use. See STALE_CONTEXT_REGISTER.md for known stale items. If a context pack includes a known stale item, it must be rebuilt before the action proceeds.
+Stale context must be detected and excluded before use. See STALE_CONTEXT_REGISTER.md for known stale items. If a context pack includes a known stale required item, it must be rebuilt before the action proceeds. Recheck the current registered source and required-artifact hashes at consumption; an assembly date alone is not freshness proof. Record the actual latest CD-ID reviewed as REVIEWED_CONTEXT_DELTA and bind its artifact in the pack's File Integrity table. A later unreviewed delta or a changed required hash requires refresh. An unrelated change may be excluded only with its documented impact review; required-input staleness cannot be waived.
 
 ## Rule 5 — Size Classification
 
