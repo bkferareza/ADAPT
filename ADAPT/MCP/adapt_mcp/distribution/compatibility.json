@@ -1,0 +1,17 @@
+{
+  "package": "adapt-mcp",
+  "runtimeVersion": "0.1.0",
+  "frameworkBaseline": "ADAPT-FW-0010",
+  "frameworkBaselineCommit": "6eb830b138a970f0308bc9ab72be659e4b0ce956",
+  "combinedFrameworkRelease": "UNRELEASED",
+  "capabilities": ["adapt_state"],
+  "transport": "stdio",
+  "sdk": "mcp==2.3.0",
+  "testedPython": "3.11.4",
+  "testedOS": "Windows x64",
+  "testedCodex": "0.169.0-alpha.11.1",
+  "testedExtension": "26.1111.21308",
+  "stateCompatibility": "21 ordered literal string fields",
+  "adoption": "EXPLICIT_LOCAL_CONFIGURATION_REQUIRED",
+  "qaCertification": "NOT_CLAIMED"
+}
