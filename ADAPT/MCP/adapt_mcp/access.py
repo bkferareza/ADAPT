@@ -67,8 +67,13 @@ def reject_links(path):
             raise AccessError("Links and reparse points are unsupported")
 
 
+def verify_root_identity(info, binding):
+    if (info.st_dev, info.st_ino) != (binding.device, binding.inode):
+        raise AccessError("Opened root does not match launch approval")
+
+
 @contextlib.contextmanager
-def windows_handles(path):
+def windows_handles(path, binding=None):
     """Hold every directory against rename; open final object without following links."""
     import msvcrt
     from ctypes import wintypes
@@ -87,6 +92,11 @@ def windows_handles(path):
     get_info = kernel.GetFileInformationByHandleEx
     get_info.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
     get_info.restype = wintypes.BOOL
+    duplicate = kernel.DuplicateHandle
+    duplicate.argtypes = [wintypes.HANDLE, wintypes.HANDLE, wintypes.HANDLE,
+                          ctypes.POINTER(wintypes.HANDLE), wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    duplicate.restype = wintypes.BOOL
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
 
     class AttributeTag(ctypes.Structure):
         _fields_ = [("attributes", wintypes.DWORD), ("tag", wintypes.DWORD)]
@@ -116,6 +126,20 @@ def windows_handles(path):
                 actual = actual[4:]
             if os.path.normcase(actual.rstrip("\\")) != os.path.normcase(str(item).rstrip("\\")):
                 raise AccessError("Artifact escaped its approved path")
+            if binding is not None and item == binding.path:
+                copy = wintypes.HANDLE()
+                current_process = kernel.GetCurrentProcess()
+                if not duplicate(current_process, handle, current_process, ctypes.byref(copy), 0, False, 2):
+                    raise AccessError("Approved root validation failed")
+                try:
+                    root_fd = msvcrt.open_osfhandle(copy.value, os.O_RDONLY | os.O_BINARY)
+                except BaseException:
+                    close(copy)
+                    raise
+                try:
+                    verify_root_identity(os.fstat(root_fd), binding)
+                finally:
+                    os.close(root_fd)
         handle = handles.pop()
         try:
             fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
@@ -131,12 +155,15 @@ def windows_handles(path):
 
 
 @contextlib.contextmanager
-def posix_handles(path):
+def posix_handles(path, binding=None):
     """Walk using directory FDs and O_NOFOLLOW, never a second path-based open."""
     descriptors = []
     try:
         current = os.open(path.anchor, os.O_RDONLY | os.O_DIRECTORY)
         descriptors.append(current)
+        walked = Path(path.anchor)
+        if binding is not None and walked == binding.path:
+            verify_root_identity(os.fstat(current), binding)
         for index, part in enumerate(path.parts[1:]):
             final = index == len(path.parts) - 2
             flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
@@ -144,17 +171,20 @@ def posix_handles(path):
                 flags |= os.O_DIRECTORY
             current = os.open(part, flags, dir_fd=current)
             descriptors.append(current)
+            walked = walked / part
+            if binding is not None and walked == binding.path:
+                verify_root_identity(os.fstat(current), binding)
         yield current
     finally:
         for descriptor in reversed(descriptors):
             os.close(descriptor)
 
 
-def read_exact(path, ceiling):
+def read_exact(path, ceiling, binding=None):
     reject_links(path)
     handles = windows_handles if os.name == "nt" else posix_handles
     try:
-        with handles(path) as fd:
+        with handles(path, binding) as fd:
             before = os.fstat(fd)
             if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
                 raise AccessError("Unsupported artifact type")
@@ -213,6 +243,6 @@ def load_root(config_path):
 def read_control_plane(root):
     # The launch-approved root identity is checked on every call, not only at startup.
     root.validate()
-    data = read_exact(root.path.joinpath(*ARTIFACT), MAX_INPUT)
+    data = read_exact(root.path.joinpath(*ARTIFACT), MAX_INPUT, binding=root)
     root.validate()
     return data

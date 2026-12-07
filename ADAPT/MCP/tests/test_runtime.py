@@ -17,7 +17,7 @@ from unittest.mock import patch
 sys.dont_write_bytecode = True
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE))
-from adapt_mcp.access import AccessError, canonical_path, load_root, MAX_INPUT
+from adapt_mcp.access import AccessError, canonical_path, load_root, MAX_INPUT, RootBinding
 from adapt_mcp.server import get_state, main, payload_bytes, MAX_PAYLOAD, diagnostic
 
 # Literal schema/fixture expectations are specified here, not obtained from the reader.
@@ -191,6 +191,13 @@ class RuntimeChecks(unittest.TestCase):
         self.cp.write_text(document(self.expected), encoding="utf-8")
         with self.assertRaises(AccessError):
             get_state(self.binding)
+
+    def test_actual_opened_root_identity_is_verified(self):
+        wrong = RootBinding(self.binding.path, self.binding.device, self.binding.inode + 1)
+        # Isolate the actual-handle check from the supplementary path-stat checks.
+        with patch.object(RootBinding, "validate", return_value=None):
+            with self.assertRaises(AccessError):
+                get_state(wrong)
 
     def test_unavailable_read(self):
         with patch("adapt_mcp.access.os.read", side_effect=PermissionError("secret path")):
