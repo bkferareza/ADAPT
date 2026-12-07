@@ -36,7 +36,12 @@ def cells(line):
 
 def read_state(instance):
     """Return all 21 recorded strings in schema order; never write files."""
-    lines = (Path(instance) / CONTROL_PLANE).read_text(encoding="utf-8-sig").splitlines()
+    return parse_state((Path(instance) / CONTROL_PLANE).read_text(encoding="utf-8-sig"))
+
+
+def parse_state(document):
+    """Parse already-read text; callers may enforce stronger handle/read bounds."""
+    lines = document.splitlines()
     headings = [i for i, line in enumerate(lines)
                 if line.strip() == "## Control Plane State"]
     if len(headings) != 1:

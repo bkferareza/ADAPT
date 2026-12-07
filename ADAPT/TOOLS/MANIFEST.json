@@ -7,7 +7,7 @@
     "supporting_modules/__init__.py": "80955242325b35a9f4e5ad4a1a1ed6ab75d108fd72a7ed1605d5023ca2db3deb",
     "supporting_modules/instance_inventory.json": "efe3357642cdd7df00f8d4bcab13c8415e6373390b812be78169d2b52f9c0f75",
     "supporting_modules/operator.py": "ab2473795a969de4f40dc7a0baddbe5a2999fcb25300c9b0a870570432be10c6",
-    "supporting_modules/state_reader.py": "aca049abc4caac9cecb99948c19202243bc305f8f035e5f4c12a0aedb6ddc05b"
+    "supporting_modules/state_reader.py": "cdefc6c39ffe0c7543546638830a7d83242e6eaadbe542d1186ddbbc69b0853c"
   },
   "instance_files": {
     "VALIDATION/recovery_preflight.py": "9c6520f4759fe5f3147edd38c096b4dd473e8ca42e6245d69ad90e7c3426374f",
