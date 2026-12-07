@@ -47,4 +47,4 @@ Approved planning outputs are recorded by the Director in DECISION_LOG.md. Plann
 
 ## Rule 10 — Planning Must Not Mutate Source Code or ADAPT Control Artifacts
 
-Planning must not modify application source code, source truth documents, or ADAPT control artifacts (e.g., WORKCELL_REGISTRY.md, PROJECT_CONTROL_PLANE.md). Planning writes only to its own lane artifacts and to handoffs.
+Planning must not modify application source code, source truth documents, or ADAPT control artifacts (e.g., WORKCELL_REGISTRY.md, PROJECT_CONTROL_PLANE.md). Planning writes only to its own lane artifacts and to handoffs, except for explicitly scoped dependency records in `02_DIRECTOR_LANE/DEPENDENCY_MAP.md` already permitted by `MUTATION_PERMISSION_MATRIX.md`. This exception grants no write authority over other Director registers, source truth, approvals or assignments. Existing `CONTROL_PLANE_SCHEMA.md` field-class permissions and delegations remain unchanged.

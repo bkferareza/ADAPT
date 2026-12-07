@@ -61,7 +61,7 @@ The Planning Orchestrator is authorized to:
 | 3 | Write or modify application source code |
 | 4 | Create new business items or acceptance criteria not in the source truth |
 | 5 | Proceed without a promoted source truth version |
-| 6 | Produce a roadmap without an approved milestone plan as the basis |
+| 6 | Publish an authoritative milestone plan or workcell roadmap, activate a roadmap, or begin execution before the required Human Gate 4 approval is recorded; draft roadmap views may be produced only as RECOMMENDATION_PENDING_APPROVAL content in the planning submission |
 
 ---
 
@@ -251,12 +251,12 @@ Produces milestone and workcell roadmap recommendations with sequencing, phase g
    - **Phase 5 — Certification and Consolidation**: Director certification and cycle close
 2. For each phase transition, identify the governance gate: what must be true before the next phase begins.
 3. Identify decision points: moments where a Director or human decision is required before work can continue.
-4. For each workcell, produce a workcell-level roadmap view: their WP-IDs in sequence, dependencies, governance gates, and handoff points.
-5. Record the roadmap in WORKCELL_ROADMAPS.md: one section per workcell with the workcell-scoped roadmap.
+4. For each workcell, produce a proposed workcell-level roadmap view inside the planning-owned submission artifact or handoff: their WP-IDs in sequence, dependencies, governance gates, and handoff points. Label each view RECOMMENDATION_PENDING_APPROVAL; it grants no assignment or execution authority.
+5. Retain the proposed roadmap views in that submission artifact or handoff. Do not write them into the approved-only WORKCELL_ROADMAPS.md, MILESTONE_PLANS.md or MILESTONE_REGISTER.md during recommendation preparation. Later authoritative publication remains subject to Human Gate 4 and the applicable Director approval/recording authority; this preparation grants no post-approval write scope.
 6. Produce the full milestone roadmap recommendation: all phases, all workcells, all gates, all decision points.
 
 **Outputs**
-- WORKCELL_ROADMAPS.md entries (one per workcell)
+- Proposed workcell roadmap views inside the planning submission artifact or handoff, labelled RECOMMENDATION_PENDING_APPROVAL
 - Milestone roadmap recommendation document (for Director approval)
 
 **Boundaries**
@@ -269,7 +269,7 @@ Produces milestone and workcell roadmap recommendations with sequencing, phase g
 - Integration or QA lanes are not covered by registered workcells — flag as critical gap; route to Director
 
 **Evidence Produced**
-- WORKCELL_ROADMAPS.md entries
+- Proposed workcell roadmap views retained with the planning submission; approved-only registers unchanged
 - Milestone roadmap recommendation document
 
 **Next Handoff**
