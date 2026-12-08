@@ -6,6 +6,14 @@ from pathlib import Path
 import re
 import sys
 
+try:
+    from . import operation_guard
+except ImportError:
+    import importlib.util
+    _guard_spec = importlib.util.spec_from_file_location("adapt_readonly_operation_guard", Path(__file__).with_name("operation_guard.py"))
+    operation_guard = importlib.util.module_from_spec(_guard_spec)
+    _guard_spec.loader.exec_module(operation_guard)
+
 
 FIELDS = (
     "ProjectName", "ProjectType", "DeploymentMode", "RoutingMode",
@@ -36,7 +44,15 @@ def cells(line):
 
 def read_state(instance):
     """Return all 21 recorded strings in schema order; never write files."""
-    lines = (Path(instance) / CONTROL_PLANE).read_text(encoding="utf-8-sig").splitlines()
+    token = operation_guard.check(instance)
+    values = parse_state((Path(instance) / CONTROL_PLANE).read_text(encoding="utf-8-sig"))
+    operation_guard.ensure_unchanged(instance, token)
+    return values
+
+
+def parse_state(document):
+    """Parse already-read text; callers may enforce stronger handle/read bounds."""
+    lines = document.splitlines()
     headings = [i for i, line in enumerate(lines)
                 if line.strip() == "## Control Plane State"]
     if len(headings) != 1:

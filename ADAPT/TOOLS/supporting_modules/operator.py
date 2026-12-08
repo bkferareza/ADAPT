@@ -8,6 +8,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import fnmatch
+from functools import wraps
 import subprocess
 import sys
 
@@ -87,8 +88,24 @@ def state(root):
     text(root, CP)  # Enforce boundary/size before calling the sole CP parser.
     try:
         return reader.read_state(root)
+    except reader.operation_guard.GuardError:
+        raise Problem("OPERATION_INCOMPLETE", "Governed operation is incomplete or changed; ordinary consumption is blocked") from None
     except (ValueError, UnicodeError):
         raise Problem("CP_STRUCTURE", "Malformed control-plane table", CP) from None
+
+
+def operation_checked(function):
+    """Bind a complete ordinary read operation to one shared protocol epoch."""
+    @wraps(function)
+    def checked(root, *args, **kwargs):
+        try:
+            token = reader.operation_guard.check(root)
+            result = function(root, *args, **kwargs)
+            reader.operation_guard.ensure_unchanged(root, token)
+            return result
+        except reader.operation_guard.GuardError:
+            raise Problem("OPERATION_INCOMPLETE", "Governed operation is incomplete or changed; ordinary consumption is blocked") from None
+    return checked
 
 
 def section(document, heading):
@@ -184,6 +201,29 @@ def handoff(root, value):
         raise Problem("HANDOFF_BINDING", "Handoff ID does not match declared ID", value)
     if data["FROM_WORKCELL"] == data["TO_WORKCELL / TO_LANE"]:
         raise Problem("HANDOFF_SELF", "Self-addressed handoff violates handoff guardrail", value)
+    # Handoff IDs are durable identities, not reusable filenames or status labels.
+    # A terminal record must not become executable by being copied into ACTIVE/.
+    identifier = data["HANDOFF_ID"]
+    if not re.fullmatch(r"HO-\d+", identifier):
+        raise Problem("HANDOFF_BINDING", "Handoff identity is not a canonical HO-ID", value)
+    for folder in ("ACTIVE", "CONSUMED", "ARCHIVE"):
+        history = bounded(root, "06_HANDOFFS/" + folder)
+        if not history.is_dir():
+            raise Problem("HANDOFF_HISTORY", "Handoff lifecycle history is unavailable", value)
+        for count, artifact in enumerate(history.rglob("*.md"), 1):
+            if count > 1000:
+                raise Problem("HANDOFF_HISTORY_LIMIT", "Handoff history exceeds bounded verification", value)
+            if artifact.name == "README.md":
+                continue
+            reference = artifact.relative_to(root).as_posix()
+            document = text(root, reference)
+            ids = [item.strip() for item in re.findall(r"^HANDOFF_ID:[ \t]*([^\r\n]+)", document, re.M)]
+            if identifier not in ids and artifact.stem != identifier:
+                continue
+            if folder != "ACTIVE":
+                raise Problem("HANDOFF_TERMINAL", "Handoff identity already has terminal history", value)
+            if artifact.resolve() != path:
+                raise Problem("HANDOFF_DUPLICATE", "Handoff identity is not unique", value)
     return value, data, content
 
 
@@ -192,6 +232,7 @@ def required_inventory():
     return inventory["directories"], inventory["files"]
 
 
+@operation_checked
 def doctor(root):
     findings = []
     def add(code, status, message, source=CP):
@@ -318,6 +359,7 @@ def doctor(root):
     return {"diagnostics": findings}
 
 
+@operation_checked
 def binding_preview(root):
     values = state(root)
     if (any(not resolved(values[field]) or values[field] == "NONE" for field in
@@ -427,6 +469,50 @@ def blueprint_agents(document):
     return agents
 
 
+@operation_checked
+def verify_context_freshness(root, context_ref, required_refs=()):
+    """Verify recorded live source/delta/hash bindings, never action authority.
+
+    Callers supply the required inputs of their own bounded action. No workcell
+    or initial-promotion authorization is inferred. This is a read-only check;
+    an executor must separately verify scope, approvals and current handoff.
+    """
+    if not isinstance(required_refs, (tuple, list, set, frozenset)):
+        raise Problem("CONTEXT_INTEGRITY", "Required context paths must be explicit", context_ref)
+    values = state(root)
+    document = text(root, context_ref)
+    version = values["SourceTruthVersion"]
+    if (not re.fullmatch(r"SOURCE_TRUTH_V\d+(?:\.\d+)*", version) or
+            headers(document, ["SOURCE_TRUTH_VERSION"])["SOURCE_TRUTH_VERSION"] != version):
+        raise Problem("CONTEXT_STALE", "Context source differs from current registered-source binding", context_ref)
+    latest_delta = values["LastContextDelta"]
+    reviewed = [value.strip() for value in re.findall(
+        r"^REVIEWED_CONTEXT_DELTA:[ \t]*([^\r\n]+)", document, re.M)]
+    mandatory = set(required_refs)
+    if latest_delta == "NONE":
+        if reviewed and reviewed != ["NONE"]:
+            raise Problem("CONTEXT_DELTA_UNVERIFIED", "Context review conflicts with current delta binding", context_ref)
+    else:
+        if not re.fullmatch(r"CD-\d+", latest_delta) or reviewed != [latest_delta]:
+            raise Problem("CONTEXT_DELTA_UNVERIFIED", "Context pack has not reviewed the latest actual delta", context_ref)
+        delta_ref = "10_CONTEXT_ECONOMY/CONTEXT_DELTAS/" + latest_delta + ".md"
+        if headers(text(root, delta_ref), ["CONTEXT_DELTA_ID"])["CONTEXT_DELTA_ID"] != latest_delta:
+            raise Problem("CONTEXT_DELTA_UNVERIFIED", "Latest delta identity does not match its artifact", delta_ref)
+        mandatory.add(delta_ref)
+    recorded = keyed(table(document, "File Integrity", ["Path", "SHA256"]), "Path")
+    if not recorded or not mandatory <= set(recorded) or len(recorded) > 100:
+        raise Problem("CONTEXT_INTEGRITY", "Missing or excessive context-integrity references", context_ref)
+    for path, row in recorded.items():
+        file = bounded(root, path)
+        text(root, path)
+        if not re.fullmatch(r"[0-9a-f]{64}", row["SHA256"]) or hashlib.sha256(file.read_bytes()).hexdigest() != row["SHA256"]:
+            raise Problem("CONTEXT_STALE", "Context snapshot hash does not match current artifact", context_ref)
+    return {"context_pack": context_ref, "source_truth_version": version,
+            "reviewed_context_delta": latest_delta, "verified_paths": sorted(recorded),
+            "execution_authorized": False}
+
+
+@operation_checked
 def prompt_next(root):
     preview = binding_preview(root)
     values = state(root)
@@ -435,8 +521,6 @@ def prompt_next(root):
         raise Problem("SCHEMA_COMPATIBILITY", "Instance schema differs from supported schema", SCHEMA)
     if values["ExecutionReadiness"] != "READY" or values["CurrentPhase"] != "EXECUTION":
         raise Problem("PREVIEW_BLOCKED", "Dispatch preview requires recorded READY / EXECUTION binding", CP)
-    if values["LastContextDelta"] != "NONE":
-        raise Problem("CONTEXT_DELTA_UNVERIFIED", "v1 cannot establish freshness after a subsequent context delta; Context Steward review required", CP)
     ref, meta, handoff_document = handoff(root, values["ActiveHandoff"])
     if meta["FROM_WORKCELL"] != "Director Lane":
         raise Problem("PREVIEW_UNSUPPORTED_EMITTER", "v1 previews only explicitly Director-assigned incoming work", ref)
@@ -547,15 +631,7 @@ def prompt_next(root):
                       decisions_ref, binding["SourceTruthDocument"], binding["ApprovalReference"],
                       version_ref, binding["EmittingBlueprint"], guard_ref, *[r["Location"] for r in evidence_rows]}
     context_ref = binding["ContextPack"]
-    integrity = table(text(root, context_ref), "File Integrity", ["Path", "SHA256"])
-    recorded = keyed(integrity, "Path")
-    if not mandatory_refs <= set(recorded) or len(recorded) > 100:
-        raise Problem("CONTEXT_INTEGRITY", "Missing or excessive context-integrity references", context_ref)
-    for path, row in recorded.items():
-        file = bounded(root, path)
-        text(root, path)  # Apply file boundary and size limits before hashing.
-        if not re.fullmatch(r"[0-9a-f]{64}", row["SHA256"]) or hashlib.sha256(file.read_bytes()).hexdigest() != row["SHA256"]:
-            raise Problem("CONTEXT_STALE", "Context snapshot hash does not match current artifact", context_ref)
+    verify_context_freshness(root, context_ref, mandatory_refs)
     preview["invocation"] = {"command": "Run atomic handoff dispatch", "workcell": values["ActiveWorkcell"],
                              "identity": preview["binding"]["identity"], "role": preview["binding"]["role"],
                              "handoff": meta["HANDOFF_ID"], "action_prompt": member_ref, "scope": scope_ref,
@@ -582,6 +658,7 @@ def git_read(repo, args):
     return result.stdout.decode("utf-8", errors="surrogateescape")
 
 
+@operation_checked
 def evidence(root, repo_value, references):
     repo = root_path(repo_value)
     actual_root = Path(git_read(repo, ["rev-parse", "--show-toplevel"]).strip()).resolve()

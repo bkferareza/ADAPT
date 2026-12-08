@@ -186,6 +186,12 @@ def ordinary(root, pack_ref=PACK):
     need("ASSEMBLED_BY: Context Steward" in pack and "## Scope Declaration" in pack, "ORDINARY_PROVENANCE")
     hashes = dict(re.findall(r"^\| ([^|]+?) \| ([a-f0-9]{64}) \|$", pack, re.M))
     need({PRESERVED, LOG, APPROVAL, ER, CONSUMED, DELIVERY} <= hashes.keys(), "ORDINARY_INTEGRITY")
+    delta = state(root)["LastContextDelta"]
+    if delta != "NONE":
+        delta_ref = "10_CONTEXT_ECONOMY/CONTEXT_DELTAS/" + delta + ".md"
+        need(re.fullmatch(r"CD-\d+", delta) is not None and
+             re.findall(r"^REVIEWED_CONTEXT_DELTA:[ \t]*([^\r\n]+)", pack, re.M) == [delta]
+             and delta_ref in hashes, "ORDINARY_DELTA_REVIEW")
     for ref, digest in hashes.items():
         need((root / ref).is_file() and sha(root / ref) == digest, "ORDINARY_STALE")
     return "PASS_ORDINARY_CONTEXT"
@@ -542,7 +548,7 @@ def context(base, root, basis):
     agents = re.findall(r"^### \d+\. (.+)$", read(root, "15_COMMANDS_AND_DRIVERS/ACTION_PROMPT_CONTEXT_STEWARD.md"), re.M)
     write(root, er2, "# ER-0002\nWORKCELL_ID: NONE\nLANE: Context Steward\nSOURCE_TRUTH_VERSION: " + VERSION + "\n## Stage Record\n| # | Stage | Inputs | Outputs / evidence | Evidence class | Attempts | Result |\n|---|---|---|---|---|---|---|\n" + "".join(f"| {i} | {agent} | HO-0001, registered source, CD-0001, contracts | CP-0001 / CD-0002 / HO-0002; traceable hashes | GROUNDED | 1 | COMPLETE |\n" for i, agent in enumerate(agents, 1)) + "\n## Dispatch\nState/authority/routed request verified; M sizing; self-assembly against registered version; selection and hashes; CD-0001 processing; evidence/delta; canonical delivery after discharge; Trace-only control update; STOP. Staleness PROCEED_AS_IS after CD-0002 delivery review.\n## Integrity\nExternal context checkpoint seals exact changes and inverse hashes, including this report. No product work, Authority writes, acceptance, QA signoff or release certification.\n")
     delivery = handoff(root, "HO-0002", "Director Lane", er2, "CD-0002", "CP-0001", "First ordinary pack delivered for promotion review; HO-0001 consumed.", "CP-0001 is for promotion review only. Director must lawfully acquire authority before acting. No implementation authorized; GAP-T10-001 concerns future implementation. M size; hashes and CD-0002 delivery impact reviewed; no staleness.")
-    refs = [PRESERVED, LOG, INTAKE, DEC, APPROVAL, REQUEST, ER, CD, CONSUMED, *REGISTERS, *CONTRACTS, "01_SOURCE_TRUTH/OPEN_QUESTIONS.md", "02_DIRECTOR_LANE/GAP_REGISTER.md", "02_DIRECTOR_LANE/BLOCKER_REGISTER.md"]
+    refs = [PRESERVED, LOG, INTAKE, DEC, APPROVAL, REQUEST, ER, CD, cd2, CONSUMED, *REGISTERS, *CONTRACTS, "01_SOURCE_TRUTH/OPEN_QUESTIONS.md", "02_DIRECTOR_LANE/GAP_REGISTER.md", "02_DIRECTOR_LANE/BLOCKER_REGISTER.md"]
     pack = "# CONTEXT PACK\nSTATUS: ACTIVE\nCONTEXT_PACK_ID: CP-0001\nWORKCELL_ID: NONE\nLANE: Director promotion review\nHANDOFF_ID: HO-0002\nSOURCE_TRUTH_VERSION: " + VERSION + "\nDATE_ASSEMBLED: " + DATE + "\nCONTEXT_SIZE: M\nASSEMBLED_BY: Context Steward\n## Scope Declaration\nReview the first promotion only. No implementation, scope approval or adjacent execution.\n## Authoritative State at assembly\n" + json.dumps(state(root), indent=2) + "\n## Active Task\n" + delivery + "\n## Assembly Request Provenance\n" + CONSUMED + "\n## Source Truth\n" + PRESERVED + "; REQ-001 / BI-001 / AC-001 (DRAFT), verbatim matches.\n## Decisions / Gaps / Blockers\nDEC-001 reservation; synthetic Gate 1. OQ-001 / GAP-T10-001 concerns future implementation only; no blocker to assembly.\n## Exclusions\nProduct source, unrelated history, Memory Bank authority, implementation and QA excluded. No prior promoted version/pack exists.\n## Staleness and Delivery Delta Review\nCD-0001 processed; CD-0002 delivery impact reviewed, no required-input change. PROCEED_AS_IS. LastContextDelta becomes CD-0002; authority/readiness unchanged.\n## Known Limitations\nMinimal synthetic source only; no arbitrary extraction or independent certification.\n## File Integrity\n| Path | SHA256 |\n|---|---|\n" + "".join(f"| {ref} | {sha(root / ref)} |\n" for ref in refs) + "| " + DELIVERY + " | " + hashlib.sha256(delivery.encode()).hexdigest() + " |\n"
     required = "\n## Scope Contract Summary\nIdentified Context Steward assembles for Director Lane review under the explicit HO-0001 routing. ActiveWorkcell and ActiveHandoff NONE. Review scope only; no product mutation, new scope approval or execution authority. SOURCE_AUTHORITY_POLICY governs this lane-only transition.\n## Required Artifacts\n| Path | Inclusion reason | Staleness |\n|---|---|---|\n"
     for ref in refs:
@@ -551,6 +557,7 @@ def context(base, root, basis):
     required += "\n## Relevant Decisions\nDEC-001 reserves this first attempt under the synthetic Gate 1 evidence; no implementation or scope approval.\n## Open Gaps and Blockers\nOQ-001 / GAP-T10-001: undecided technical choices block future implementation only. No blocker to this assembly.\n## Constraints\nUse SOURCE_TRUTH_V0.1 only. AC-001 remains DRAFT; no implementation, milestone acceptance, QA signoff or adjacent execution. Director must lawfully acquire authority before review.\n"
     pack = pack.replace("\n## File Integrity", required + "\n## File Integrity")
     pack = pack.replace("DEC-001 reservation", reservations[0] + " reservation").replace("DEC-001 reserves", reservations[0] + " reserves")
+    pack = pack.replace("SOURCE_TRUTH_VERSION: " + VERSION + "\n", "SOURCE_TRUTH_VERSION: " + VERSION + "\nREVIEWED_CONTEXT_DELTA: CD-0002\n", 1)
     if state(root)["DeploymentMode"] == "MODE_A_EXISTING_SOLUTION":
         pack += "\n## Existing solution discovery limitation\nOQ-002 and BI-002 retain OBSERVED_EVIDENCE / CANDIDATE_TRUTH only. No observed code behavior was promoted. QA oracle remains UNDECLARED; no QA action is authorized.\n"
     write(root, PACK, pack)

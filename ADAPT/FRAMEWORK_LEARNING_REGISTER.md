@@ -1,10 +1,18 @@
 # FRAMEWORK LEARNING REGISTER
 
-Current Framework Version: ADAPT-FW-0010
+Current Framework Version: ADAPT-FW-0011
 
 Release Image Status: INCORPORATED_CANDIDATE_NOT_ISSUED
-Issued Baseline: ADAPT-FW-0009
+Issued Baseline: ADAPT-FW-0010
 Issuance Status: NOT_PERFORMED
+
+Security acceptance revision, 2026-12-08: the Human Owner explicitly supersedes
+mandatory OS-enforced M01 network denial with the standard-user application
+checks in VALIDATION/FW0011_SECURITY_REQUIREMENT_REVISION.md. Historical
+AppContainer qualification remains NOT_QUALIFIED / DEFERRED; failed tests are
+not promoted to PASS. The unissued FLC-014 runtime includes the focused Windows
+event-loop correction established by the revised no-listener check. Exact
+publication and acceptance identities are retained with the release evidence.
 
 ## Purpose
 
@@ -370,3 +378,45 @@ The new response block is an obligation on the acting agent; existing tooling JS
 and rendered result schemas are unchanged. Exact-image approval and separately
 explicit issuance/publication authorization remain required. No instance adoption,
 deployment or operational recovery is authorized by this candidate preparation.
+
+## FW-0011 consolidated clean-room incorporation (2026-12-08)
+
+The actual Human Owner / Framework Maintainer instruction authorizes this direct
+external engineering operation, independently developed generic corrections,
+candidate preparation and conditional publication after every mandatory criterion
+passes. Its clean-room amendment excludes external company packets and sources.
+No ordinary Director intake, context, onboarding, planning, assignment, handoff,
+instance approval or QA certification is represented as having occurred here.
+
+GitHub release 460803659 establishes FW-0010 as published at commit
+6eb830b138a970f0308bc9ab72be659e4b0ce956, with immutable retained tag object
+e6acf74bee9fa74d864c476e822f76cf647c85a3. Remote tags/releases and local lineages
+were checked before selecting available ADAPT-FW-0011; FLC-001 through FLC-010
+were allocated locally, including the separate original-checkout FLC-010 record.
+No unrelated lineage or earlier disposition is merged or rewritten.
+
+PROMOTED below means incorporated into this prospective candidate under that
+actual external Human authority. It does not mean issued, published, adopted,
+fully qualified, independently certified or deployed. Full combined regression
+and final package qualification remain pending. OS-enforced network denial is
+PENDING_MANUAL_EXECUTION and blocks combined publication until actual evidence
+passes. Existing instance recovery and adoption remain separate explicit actions.
+See VALIDATION/FW0011_CANDIDATE.md. Dated earlier candidate and release sections
+retain their historical scope; this current section supersedes their status
+claims for the successor candidate without redefining any issued release.
+
+| FLC-ID | Observed In | Evidence | Novelty Dimensions | Solution-Specific Portion | Proposed Generic Change | Disposition | Decision | Introduced In | Backport | Upgrade Assessment |
+|---|---|---|---|---|---|---|---|---|---|---|
+| FLC-010 | Personal local HO-034 / GAP-T14-001 reviewed planning candidate, 2026-12-05; existing identifier retained | GROUNDED: preserved .adapt-local/maintenance/gap-t14-001-framework-candidate-20261205 packet and consolidated frozen-planning-bindings.json; exact two-file incorporation commit b4a444e. ASSERTED interpretation and supervised planning probes remain bounded to that personal candidate | EXECUTION_PATH, GOVERNANCE_COMBINATION | MCP instance identity, source, ownership, gaps and historical governance records remain local and unchanged | Permit already-scoped dependency-register writes and pending draft roadmap views while retaining approved-only authoritative registers and Human Gate 4 publication | PROMOTED | Current consolidated Human Owner / Framework Maintainer directive explicitly requires incorporation of this exact local reviewed FLC-010 candidate. Original registration and frozen diff are preserved; later integration/WIP changes are separately FLC-013. No instance adoption, gap closure or ordinary gate completion is inferred. | ADAPT-FW-0011 | ELIGIBLE | REQUIRED |
+| FLC-011 | Human Owner abstract context-lifecycle defect; confirmed contradictory personal framework contracts | GROUNDED: clean-room context correction commit dfa3197 and TOOLS/tests/test_context_lifecycle.py; retained amendment context/RESULT.json. ASSERTED semantic interpretation is separate from observable freshness and terminal-identity checks | EXECUTION_PATH, GOVERNANCE_COMBINATION, VALIDATION_MECHANISM | No external pod implementation, source or instance state incorporated | Separate initial bootstrap, ordinary context preparation and execution authority; refresh after completed actions; preserve consumed authorization and terminal handoff identities; verify live source/delta/hash freshness at execution | PROMOTED | Actual current Human Owner clean-room amendment authorizes independent generic correction and synthetic validation. Incorporated in this candidate; no invented Director escalation, historical approval, independent QA or live-instance repair claimed. | ADAPT-FW-0011 | ELIGIBLE | REQUIRED |
+| FLC-012 | Human Owner abstract source-promotion and partial-intake defects; personal DRAFT requirement/BI contradiction confirmed | GROUNDED: commits f8a46ce and e90be72, shared guarded_operations/operation_guard modules, typed source_promotion/intake_transition adapters and their focused tests; clean-room amendment promotion/B_D_RESULT.json. Structural source completeness and trusted approval declarations are not semantic or identity proof | EXECUTION_PATH, GOVERNANCE_COMBINATION, VALIDATION_MECHANISM | Synthetic records only; no external packet reuse or real-instance reconciliation | One recoverable complete-write protocol for promotion and gap intake; exact source/scope/before-state checks, DRAFT traceability, durable ownership plus live mutex, ordinary-reader guard, exact bounded missing-record recovery and preserved completed writes | PROMOTED | Current Human Owner amendment explicitly requires one shared mechanism for B and D. Incorporated independent implementation uses one engine and distinct typed adapters, preserving STOP and separate recovery authority. No multi-file atomicity, authenticated approval, legacy reconstruction or instance adoption claim. | ADAPT-FW-0011 | ELIGIBLE | REQUIRED |
+| FLC-013 | Personal planning integration/WIP review under the consolidated Human instruction | GROUNDED: separate supplemental commit 180bcd9 and retained planning-integration-wip-assessment.json plus supplemental probes; original frozen FLC-010 bytes and diff remain preserved | EXECUTION_PATH, GOVERNANCE_COMBINATION | No MCP-specific workcell, WIP limit, approval, integration evidence or instance planning state is created | Require actual integration coverage and explicit applicable WIP policy through existing planning/Gate 4 contracts, including minimal mode; no hidden default or exemption | PROMOTED | Actual consolidated Human Owner direction authorizes resolving confirmed integration/WIP contradictions. This separate generic supplement is incorporated without changing the identity or claimed original approval of frozen FLC-010. No planning publication or product assignment is authorized. | ADAPT-FW-0011 | ELIGIBLE | REQUIRED |
+| FLC-014 | Human Owner approved personal M01 specification and local MCP development evidence | GROUNDED: MCP runtime and distribution source, commits db9b19d, eceae7a and b20efac, MCP tests and retained official-SDK/Codex evidence. Earlier package results remain bound to earlier package hashes; final package requalification and manual OS network denial are pending | DEPLOYMENT_OR_RUNTIME, VALIDATION_MECHANISM | No external company configuration, code, source documents or inspected live instance is packaged | Minimal installable read-only STDIO adapt_state runtime with one tool, exact 21 literal fields, bounded actual-handle access, trusted explicit local configuration, shared incomplete-operation guard and hash-locked dependency distribution | PROMOTED | Actual consolidated Human Owner directive authorizes M01 implementation, packaging, testing and candidate incorporation; publication remains conditional on all mandatory acceptance criteria, including actual OS-enforced network denial. No automation, broader MCP capability, complete framework externalization, adoption or security certification claimed. | ADAPT-FW-0011 | ELIGIBLE | REQUIRED |
+
+FLC-010 exact incorporation retained PLANNING_RULES.md SHA256
+ab90038375541b83c5c92c6c3ebf4e8864bee86cbe8a7bf8e07307052496eb7e and
+ACTION_PROMPT_PLANNING.md SHA256
+4d96d72e65de1606b06d5647e783d7b06be859e3667160647b3b3fa74479e5a5.
+These describe the frozen incorporation checkpoint, not the later supplemental
+combined file bytes. One successor framework declaration covers the incorporated
+generic scopes; runtime package version remains separately adapt-mcp 0.1.0.

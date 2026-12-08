@@ -9,6 +9,21 @@ This is the master entry point for any ADAPT session. Read this document fully b
 
 ---
 
+## Incomplete multi-artifact operations
+
+Before consuming the Control Plane or dispatching an ordinary action, inspect
+the shared local `.adapt-operations/OWNER.json` and `HEAD.json` protocol using
+the read-only operation guard. An existing OWNER, malformed or unreadable
+metadata, or a completed-state epoch change during the read requires STOP and
+inspection of that exact prepared operation. Do not dispatch, treat a premature
+Control Plane update as completed state, start a competing operation, delete the
+owner, or infer completion from some written records. Only separately authorized
+bounded recovery may reconcile the sealed before/after obligations. Re-read
+current state and authority after verified recovery. Genuine metadata absence
+alone does not certify legacy records or grant execution authority.
+
+This integrity check adds no approval gate, automatic repair or dispatcher.
+
 ## Human-facing chat response contract (all actions)
 
 The conversation is the primary interface for the human operator. Every role,
@@ -184,7 +199,7 @@ Read the active handoff and scope contract to estimate the size of the next boun
 Determine which artifacts are required for safe execution of the active handoff. Use only artifacts referenced in: the active handoff, the scope contract, the active source truth version, and accepted decisions in DECISION_LOG.md. Do not include historical handoffs, superseded versions, or artifacts not referenced by the active task.
 
 **Step 6 — Generate or attach Context Pack**
-If a current context pack (CP-ID) exists and is not stale (check `LastContextDelta` vs. context pack date), attach it. If no current pack exists or the pack is stale, invoke the Context Steward to generate a new context pack. Do not proceed without a valid context pack for non-trivial actions.
+If a current context pack (CP-ID) exists, verify its source, task/scope, required-artifact hashes and reviewed actual `LastContextDelta`, then attach it. An assembly date alone is not proof of freshness. If no current pack exists or the pack is stale, request Context Steward preparation under CONTEXT_RULES.md and stop the underlying action. Context Steward uses the bounded canonical self-assembly basis to prepare that pack, not the not-yet-created pack itself. Neither the request nor delivery authorizes the underlying action; recheck its live authority, approvals, scope, terminal-handoff history and context immediately before execution.
 
 **Step 7 — Decide: execute, split, block, or route**
 Based on the context pack, the scope contract, and the active handoff:

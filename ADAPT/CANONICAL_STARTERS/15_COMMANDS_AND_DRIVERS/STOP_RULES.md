@@ -35,6 +35,15 @@ Failed eligibility, uncertain history, changed binding, reuse or unlawful partia
 recovery is STOP_REQUIRED. After registration all ordinary context stops resume;
 Context Steward uses its existing self-assembly rule with the registered version.
 
+For ordinary Context Steward selection/assembly/refresh only, apply the current
+preparation basis in CONTEXT_RULES.md when evaluating the pack prerequisite in
+Rule 4. A missing or stale pack for the requested downstream action is the reason
+to prepare fresh context, not a circular demand for that same pack before
+preparation. Current preparation authority, actual request, registered source,
+scope and every other applicable STOP remain mandatory. This qualification
+cannot authorize the downstream action, source promotion, state repair, terminal
+handoff replay or reuse of consumed initial authorization.
+
 ---
 
 ### Stop Rule 1 — No Active Authority
@@ -90,7 +99,7 @@ The active task requires knowledge of accepted requirements, acceptance criteria
 **Trigger**
 The action being attempted is non-trivial (job size S or larger) and:
 - No context pack (CP-ID) exists for the active handoff, or
-- The existing context pack is stale (its assembly date predates the most recent context delta in `LastContextDelta`), or
+- The existing context pack has a changed required input, superseded source or an unreviewed context delta in `LastContextDelta` (a date alone does not establish freshness), or
 - The Stale Context Detector returned BLOCK_AND_ESCALATE
 
 **What the AI Must Do**

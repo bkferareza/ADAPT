@@ -61,7 +61,7 @@ The Planning Orchestrator is authorized to:
 | 3 | Write or modify application source code |
 | 4 | Create new business items or acceptance criteria not in the source truth |
 | 5 | Proceed without a promoted source truth version |
-| 6 | Produce a roadmap without an approved milestone plan as the basis |
+| 6 | Publish an authoritative milestone plan or workcell roadmap, activate a roadmap, or begin execution before the required Human Gate 4 approval is recorded; draft roadmap views may be produced only as RECOMMENDATION_PENDING_APPROVAL content in the planning submission |
 
 ---
 
@@ -204,10 +204,10 @@ Compares the sequenced work package assignments against available workcell capac
 
 **Actions**
 1. Map each work package to its required role.
-2. For each role, count the work packages assigned and compare against the registered workcell's WIP limit.
+2. Validate the declared WIP policy under PLANNING_RULES.md Rule 2 using WORKCELL_REGISTRY.md Notes and CAPACITY_MODEL.md Notes. Report absent policy as POLICY_UNAVAILABLE and malformed, incomplete, nonpositive, noninteger or conflicting policy as POLICY_INVALID; do not invent a numeric limit. Count carry-over plus proposed simultaneous work packages against each applicable declared limit.
 3. Identify overextension: if a workcell's WIP limit would be exceeded, flag the specific work packages that push it over.
 4. Identify role coverage gaps: work packages requiring a role with no registered workcell.
-5. Evaluate parallel candidate groups: confirm that parallel work packages do not require the same workcell (same identity) — if they do, they must be sequenced, not parallelized.
+5. Evaluate parallel candidate groups by actual shared human/resource owner as well as workcell identity. Work packages requiring the same workcell identity must be sequenced, not parallelized. Count each distinct WP-ID and its hours once per owner, and the owner's availability once; duplicated role references do not create capacity. Sequence conflicting work and apply the declared owner/workcell concurrency constraints. Resolve conflicting estimates or ownership before claiming validated capacity.
 6. Produce a capacity balance report: workcell ID, current WIP, additional WP-IDs assigned, projected WIP, overextension status, recommended mitigation (sequence instead of parallel, defer, or onboard additional workcell).
 
 **Outputs**
@@ -220,6 +220,7 @@ Compares the sequenced work package assignments against available workcell capac
 
 **Stop Conditions**
 - All work packages for a milestone role have no registered workcell — planning cannot proceed; route to Director for onboarding decision
+- Required WIP validation is POLICY_UNAVAILABLE or POLICY_INVALID — do not present an approval-ready capacity finding or assign work; route the policy decision to Director
 - Overextension is severe enough that no sequencing arrangement can fit within WIP limits — route to Director for scope or capacity decision
 
 **Evidence Produced**
@@ -246,17 +247,17 @@ Produces milestone and workcell roadmap recommendations with sequencing, phase g
 1. Lay out the work packages in sequence order, grouped by phase:
    - **Phase 1 — Setup**: contract definition, schema establishment, dependency prerequisites
    - **Phase 2 — Development**: backend and frontend implementation (parallelized where capacity allows)
-   - **Phase 3 — Integration**: integrator review after development work packages complete
+   - **Phase 3 — Integration**: review by the lawful integration coverage under PLANNING_RULES.md Rule 3 after development work packages complete
    - **Phase 4 — QA**: QA validation after integration
    - **Phase 5 — Certification and Consolidation**: Director certification and cycle close
 2. For each phase transition, identify the governance gate: what must be true before the next phase begins.
 3. Identify decision points: moments where a Director or human decision is required before work can continue.
-4. For each workcell, produce a workcell-level roadmap view: their WP-IDs in sequence, dependencies, governance gates, and handoff points.
-5. Record the roadmap in WORKCELL_ROADMAPS.md: one section per workcell with the workcell-scoped roadmap.
+4. For each workcell, produce a proposed workcell-level roadmap view inside the planning-owned submission artifact or handoff: their WP-IDs in sequence, dependencies, governance gates, and handoff points. Label each view RECOMMENDATION_PENDING_APPROVAL; it grants no assignment or execution authority.
+5. Retain the proposed roadmap views in that submission artifact or handoff. Do not write them into the approved-only WORKCELL_ROADMAPS.md, MILESTONE_PLANS.md or MILESTONE_REGISTER.md during recommendation preparation. Later authoritative publication remains subject to Human Gate 4 and the applicable Director approval/recording authority; this preparation grants no post-approval write scope.
 6. Produce the full milestone roadmap recommendation: all phases, all workcells, all gates, all decision points.
 
 **Outputs**
-- WORKCELL_ROADMAPS.md entries (one per workcell)
+- Proposed workcell roadmap views inside the planning submission artifact or handoff, labelled RECOMMENDATION_PENDING_APPROVAL
 - Milestone roadmap recommendation document (for Director approval)
 
 **Boundaries**
@@ -266,10 +267,11 @@ Produces milestone and workcell roadmap recommendations with sequencing, phase g
 
 **Stop Conditions**
 - Capacity balance report contains unresolved CRITICAL overextension — do not produce final roadmap; route to Director
-- Integration or QA lanes are not covered by registered workcells — flag as critical gap; route to Director
+- Integration coverage fails PLANNING_RULES.md Rule 3: Full ADAPT or another mandatory Integrator requirement lacks active registered coverage, or eligible Lite alternative coverage lacks the applicable Director decision, responsible existing lane/person, authority/scope, handoff ownership or validation/evidence duties — flag as critical gap; route to Director. An optional module alone does not transfer role authority; preserve every required Backend API-contract handoff to Integrator
+- Required QA coverage is missing; any alternative must already be permitted and explicitly recorded under the governing QA/CONSTRAINED rules — flag as critical gap; route to Director
 
 **Evidence Produced**
-- WORKCELL_ROADMAPS.md entries
+- Proposed workcell roadmap views retained with the planning submission; approved-only registers unchanged
 - Milestone roadmap recommendation document
 
 **Next Handoff**
@@ -293,7 +295,7 @@ Identifies overload, role concentration, late integration, late QA, and unrealis
 2. Check for late integration risk: does integration begin only in the final phase with no opportunity for mid-milestone integration checks? Flag if yes.
 3. Check for late QA risk: is QA positioned such that defects found would have no time to be resolved within the milestone? Flag if yes.
 4. Check for unrealistic concurrency: do parallel work packages actually depend on each other through shared contracts or shared schemas that would create de-facto blocking? Flag if yes.
-5. Check for overload: does any workcell have a projected WIP exceeding its registered WIP limit? Flag with specific work package IDs.
+5. Check for overload against the validated declared policy under PLANNING_RULES.md Rule 2, including carry-over and shared-owner accounting. Preserve POLICY_UNAVAILABLE or POLICY_INVALID findings rather than treating them as a passed capacity check; identify work packages that exceed a valid declared limit.
 6. For each risk identified, produce: risk ID (RSK-ID), risk type, severity (LOW / MEDIUM / HIGH / CRITICAL), affected WP-IDs, recommended mitigation, and whether the risk is a blocker to plan approval.
 
 **Outputs**

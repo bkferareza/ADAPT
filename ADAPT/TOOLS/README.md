@@ -48,8 +48,12 @@ are Director-bound atomic dispatch to exact Backend Developer or Frontend
 Developer identities. Other roles/commands/direct lane invocations are BLOCKED.
 
 Context File Integrity declares bounded artifact hashes; mismatch is BLOCKED.
-LastContextDelta must be NONE in the supported subset; later deltas require a
-Context Steward review that v1 cannot deterministically establish.
+If LastContextDelta is an actual CD-ID, the pack must declare exactly matching
+REVIEWED_CONTEXT_DELTA and include that delta artifact in File Integrity; its
+CONTEXT_DELTA_ID and current SHA256 must agree. Missing review or changed required
+hashes are BLOCKED. These mechanical bindings record a Steward review without
+authenticating its author or proving semantic completeness. Consumed/archived
+handoff identities cannot be reactivated by copying or editing an ACTIVE file.
 Recorded ACTIVE decisions and approval references are checked as pointers, not
 authenticated signatures. The invocation preview explicitly retains semantic
 scope, adequacy, guardrail and human authenticity checks for the receiving agent.
@@ -261,3 +265,67 @@ Preview binds all transition and historical evidence hashes into the exact revie
 plan; execution rechecks them before ownership and at each existing write checkpoint.
 This retains the declared-human trust model, local exclusive operator and durability
 limits. It adds no authentication and no automatic installation, retry or handback.
+# Recoverable source-promotion helper
+
+`adapt.py` remains read-only. The separate `governed_write.py` helper plans and
+executes only a typed, explicitly scoped local governance operation. It is not
+an MCP capability and does not approve its own action. The caller supplies an
+existing Gate 1 declaration bound to the exact preview digest, approved root,
+source/extraction and required paths. Synthetic approvals in tests are fixtures,
+not real Human approval or certification.
+
+```text
+python -B TOOLS/governed_write.py preview --instance ABSOLUTE_INSTANCE --request request.json --json
+python -B TOOLS/governed_write.py execute --instance ABSOLUTE_INSTANCE --request request.json --approval exact-gate1.json --json
+python -B TOOLS/governed_write.py inspect --instance ABSOLUTE_INSTANCE --operation-id OP_ID --manifest-sha256 SHA256 --json
+python -B TOOLS/governed_write.py recover --instance ABSOLUTE_INSTANCE --operation-id OP_ID --manifest-sha256 SHA256 --approval current-recovery.json --json
+```
+
+The request declares exact source identity/version, timestamp, approval reference,
+canonical DEC/INT/ER/CD/HO identities, explicit requirements/business items/ACs,
+source-section mappings, per-line coverage and existing-record comparison review.
+The mechanical adapter supports UTF-8 text with single-line source quote excerpts;
+semantic completeness and genuine Human identity remain governed review inputs.
+Candidate relationships stay DRAFT and grant no work assignment or QA authority.
+This minimal source adapter supports newly extracted requirement/BI/AC graphs
+and exact matching DRAFT row reuse. It refuses extensions of accepted ACTIVE
+rows, including new BI links to accepted requirements; those remain separately
+reviewed contract operations and must not be inferred from this helper's scope.
+
+An incomplete `.adapt-operations/OWNER.json` blocks ordinary state, doctor and
+next-action consumption. Per-file replacement plus a durable prepared manifest,
+live OS mutex, exact before/input hashes, commit evidence and HEAD epoch provide
+bounded reconciliation; they do not make the filesystem a multi-file transaction.
+Recovery accepts only an explicit current instruction for that same prepared
+operation and observed state, writes missing records and skips completed bytes.
+There is no automatic repair, rollback, new-source replay or lock override.
+Legacy incomplete state without exact declared obligations is unverifiable.
+
+Windows replacements hold actual parent handles without delete sharing and verify
+the approved root identity; POSIX replacements use held directory descriptors.
+Controlled local ownership and supported filesystem behavior remain required.
+These application checks are not an OS sandbox or a hostile-storage guarantee.
+
+The same protocol handles a bounded gap-routing intake:
+
+```text
+python -B TOOLS/governed_write.py preview --kind INTAKE_TRANSITION --instance ABSOLUTE_INSTANCE --request intake.json --json
+python -B TOOLS/governed_write.py execute --kind INTAKE_TRANSITION --instance ABSOLUTE_INSTANCE --request intake.json --approval exact-director-scope.json --json
+```
+
+The intake request binds the current registered source SHA256, a fresh ordinary
+context pack, explicit DEC/INT/ER/CD records, one to one hundred classified gaps,
+and two unique handoffs, exactly one requesting fresh context. Every gap has a
+named blocking item and explicit route; framework gaps route to the Framework
+Maintainer. The exact approval declaration uses `gate: DIRECTOR_SCOPE`; it is a
+trusted record of existing Director authority, not a new Human gate. The plan
+preserves prior rows and unrelated Control Plane fields. It records intake and
+supervised routing only, with no gap resolution, product execution or QA claim.
+
+Prepare the complete obligations before mutation. If DEC, INT, evidence, delta,
+one handoff and a premature Control Plane update were persisted while mandatory
+gap rows and the other handoff are missing, OWNER blocks ordinary readers.
+Inspect and separately authorize recovery of that exact manifest and observed
+hashes. The shared engine writes only missing afterimages, preserving completed
+bytes and timestamps. An operation without sealed prior obligations cannot be
+reconstructed or certified by this helper. No second transaction engine exists.

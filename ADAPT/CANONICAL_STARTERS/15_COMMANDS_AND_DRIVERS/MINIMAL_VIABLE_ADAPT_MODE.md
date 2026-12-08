@@ -38,6 +38,14 @@ The following modules are not required at ADAPT Lite initialization. Each is add
 
 ---
 
+## Integration Responsibility When the Module Is Deferred
+
+Deferring `04_INTEGRATION` does not remove integration responsibility or transfer Integrator authority. Where Lite permits module deferral and no applicable role contract requires an Integrator handoff, a Director-approved decision may name an existing lane/person to cover the limited integration responsibility. The decision must state the applicable Lite basis, responsible owner, exact authority and scope, ownership and recipient of each completion handoff, and validation duties with required evidence. Planning must verify all of these before treating alternative coverage as sufficient. Missing or conflicting coverage is a gap for the Director; it does not authorize automatic workcell creation.
+
+This alternative cannot replace a mandatory Integrator handoff. Backend work that establishes or alters an API contract still goes to Integrator under ROLE_WORKCELL_BLUEPRINTS.md and WORKCELL_ONBOARDING_CONTRACT.md; Frontend contract-impacting assumptions retain their existing handoff requirement. Full ADAPT, cross-lane divergence, or any other mandatory dedicated-coverage condition requires the applicable registered Integrator coverage. API-only, read-only and M01 labels are not exemptions. QA independence/CONSTRAINED conditions and all Human approval gates remain unchanged.
+
+---
+
 ## When to Use ADAPT Lite vs. Full ADAPT
 
 | Condition | Use |
