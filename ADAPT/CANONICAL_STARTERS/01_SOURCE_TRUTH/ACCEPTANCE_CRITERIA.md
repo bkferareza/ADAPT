@@ -32,3 +32,5 @@ Functional / Security / Performance / Accessibility / Integration / Regression /
 ## Notes
 
 Acceptance criteria are the primary input for QA test scenarios. They must be traceable to a source requirement (REQ-ID). AC-IDs follow format AC-NNN.
+
+During source extraction, the linked REQ-ID may be a DRAFT candidate from the same reviewed extraction. Record explicit related BI-IDs, exact source quote and match/discrepancy disposition in existing Notes; do not add a BI column or use NOT_APPLICABLE to omit required business-item traceability. New criteria remain DRAFT with no verification claim. Gate 4 and the existing status-writer boundaries still govern later acceptance and validation.

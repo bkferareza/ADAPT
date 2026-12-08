@@ -8,6 +8,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import fnmatch
+from functools import wraps
 import subprocess
 import sys
 
@@ -87,8 +88,24 @@ def state(root):
     text(root, CP)  # Enforce boundary/size before calling the sole CP parser.
     try:
         return reader.read_state(root)
+    except reader.operation_guard.GuardError:
+        raise Problem("OPERATION_INCOMPLETE", "Governed operation is incomplete or changed; ordinary consumption is blocked") from None
     except (ValueError, UnicodeError):
         raise Problem("CP_STRUCTURE", "Malformed control-plane table", CP) from None
+
+
+def operation_checked(function):
+    """Bind a complete ordinary read operation to one shared protocol epoch."""
+    @wraps(function)
+    def checked(root, *args, **kwargs):
+        try:
+            token = reader.operation_guard.check(root)
+            result = function(root, *args, **kwargs)
+            reader.operation_guard.ensure_unchanged(root, token)
+            return result
+        except reader.operation_guard.GuardError:
+            raise Problem("OPERATION_INCOMPLETE", "Governed operation is incomplete or changed; ordinary consumption is blocked") from None
+    return checked
 
 
 def section(document, heading):
@@ -215,6 +232,7 @@ def required_inventory():
     return inventory["directories"], inventory["files"]
 
 
+@operation_checked
 def doctor(root):
     findings = []
     def add(code, status, message, source=CP):
@@ -341,6 +359,7 @@ def doctor(root):
     return {"diagnostics": findings}
 
 
+@operation_checked
 def binding_preview(root):
     values = state(root)
     if (any(not resolved(values[field]) or values[field] == "NONE" for field in
@@ -450,6 +469,7 @@ def blueprint_agents(document):
     return agents
 
 
+@operation_checked
 def verify_context_freshness(root, context_ref, required_refs=()):
     """Verify recorded live source/delta/hash bindings, never action authority.
 
@@ -492,6 +512,7 @@ def verify_context_freshness(root, context_ref, required_refs=()):
             "execution_authorized": False}
 
 
+@operation_checked
 def prompt_next(root):
     preview = binding_preview(root)
     values = state(root)
@@ -637,6 +658,7 @@ def git_read(repo, args):
     return result.stdout.decode("utf-8", errors="surrogateescape")
 
 
+@operation_checked
 def evidence(root, repo_value, references):
     repo = root_path(repo_value)
     actual_root = Path(git_read(repo, ["rev-parse", "--show-toplevel"]).strip()).resolve()

@@ -7,7 +7,7 @@ SOURCE_TRUTH_VERSION: {{SOURCE_TRUTH_VERSION}}
 
 ## Purpose
 
-Index of all requirements extracted from the promoted source truth document. Requirements listed here have been reviewed by the Director and are accepted for workcell work.
+Index of extracted candidates and accepted requirements. DRAFT records are pending Director review; only ACTIVE requirements are accepted and available for workcell assignment. Source promotion does not make every extracted requirement ACTIVE.
 
 ## Requirements
 

@@ -23,6 +23,53 @@ To promote a document as source truth:
 5. The document is assigned a version identifier: e.g., SOURCE_TRUTH_V0.1
 6. All downstream work must trace to the promoted version
 
+### Recoverable multi-artifact promotion
+
+The local `TOOLS/governed_write.py` helper implements a bounded mechanical path
+for a reviewed UTF-8 text-source promotion. It does not extract semantic truth,
+authenticate a Human, approve its own scope or replace this policy's authority
+checks. Read-only preview creates no execution authority. The existing Gate 1
+declaration must bind the exact proposed root, source bytes/version, reviewed
+extraction, required artifacts, before-state and plan digest before execution.
+There is no additional approval gate or general STOP exception.
+
+Prepare the complete required set: immutable source copy, version registration,
+requirements, section mappings, business items, acceptance criteria, applicable
+questions, Director intake/decision reservation, evidence, actual Context Delta,
+completion handoff and named Control Plane transition. DRAFT candidate links are
+valid within the same reviewed extraction; they grant no assignment authority.
+Missing functional business-item or acceptance traceability is a refusal, not
+NOT_APPLICABLE. Semantic classification and comparison review remain governed
+inputs; explicit source-line coverage and quote/reference integrity are checked
+mechanically. Existing authoritative rows are preserved. Reusing a matching
+DRAFT candidate is distinct from silently changing an accepted record.
+
+The helper reserves one operation, seals its exact afterimages and before/input
+hashes, and retains a durable `.adapt-operations/OWNER.json` through interruption.
+A live OS mutex excludes concurrent cooperating writers and recovery. The
+Director reservation is the first canonical write; the Control Plane is last.
+Successful consumption requires complete verified writes, durable commit evidence
+and the matching HEAD epoch, with no active owner. Ordinary readers check OWNER
+and HEAD before and after reading; a completed transaction interleaving changes
+the epoch and requires a fresh read. A prepared or partial operation is not
+successful promotion, even if its Control Plane was advanced prematurely.
+
+Recovery requires a separate current exact instruction naming the same operation,
+manifest, root and observed before/after state. It writes only the missing declared
+records; it never repeats completed writes, reuses an exhausted initial basis,
+creates a new promotion or guesses an undeclared legacy obligation. Conflicting
+state, changed source/context/approval input, uncertain ownership or corrupt
+prepared evidence requires STOP and Human routing. A completed recovery may be
+observed read-only again without replay. Existing fixed-root synthetic recovery
+APIs and their no-resume boundaries are unchanged.
+
+This is a recoverable commit protocol, not atomic multi-file persistence or an
+OS sandbox. Local ownership, supported filesystem behavior and adoption validation
+remain prerequisites. Legacy partial state without an exact prepared obligation
+set is UNVERIFIABLE until an authorized bounded reconciliation plan exists; the
+literal state reader cannot infer unknown omitted records. Existing-instance
+adoption is separate and never automatic.
+
 ## First-Promotion Initial Context Basis
 
 The existing `Promote {{DOCUMENT}} as {{SOURCE_TRUTH_VERSION}}` command has one

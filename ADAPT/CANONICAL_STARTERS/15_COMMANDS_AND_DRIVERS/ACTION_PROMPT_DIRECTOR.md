@@ -319,6 +319,13 @@ condition requires STOP and human routing. All new promotions retain the actions
 approval requirements and existing-version rejection below.
 
 1. Confirm that human approval for source truth promotion is on record. If not, stop and request approval.
+   For the supported local UTF-8 mechanical path, preview and execute through
+   `TOOLS/governed_write.py` under SOURCE_AUTHORITY_POLICY.md's recoverable
+   multi-artifact procedure. Complete and validate the entire required write set
+   before any canonical write. Do not bypass an active prepared operation or
+   publish success from an early registration/Control Plane write. Current source,
+   context, exact approval, scope and sealed before/input hashes must still match
+   at the actual mutation boundary; fresh context alone is not execution authority.
 2. Read the project document from the path specified in the command.
 3. Check SOURCE_TRUTH_VERSION_LOG.md to confirm the version label does not already exist. If it does, stop — version conflict must be resolved by the Director before proceeding.
 4. Extract requirements: functional requirements, non-functional requirements, constraints, and assumptions.
@@ -360,6 +367,7 @@ every duplicate found.
 - Updated REQUIREMENTS_INDEX.md (all REQ-IDs for this version)
 - Updated BUSINESS_ITEMS.md (all BI-IDs linked to REQ-IDs)
 - Updated ACCEPTANCE_CRITERIA.md (all AC-IDs linked to BI-IDs)
+- Explicit AC-to-BI links in existing Notes, with valid DRAFT candidate relationships and verbatim source/disposition evidence; no new columns or assignment authority
 - Updated OPEN_QUESTIONS.md (gaps and conflicts from the document)
 - SOURCE_TRUTH_VERSION_LOG.md entry for the promoted version
 

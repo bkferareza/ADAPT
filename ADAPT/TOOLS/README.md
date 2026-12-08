@@ -265,3 +265,40 @@ Preview binds all transition and historical evidence hashes into the exact revie
 plan; execution rechecks them before ownership and at each existing write checkpoint.
 This retains the declared-human trust model, local exclusive operator and durability
 limits. It adds no authentication and no automatic installation, retry or handback.
+# Recoverable source-promotion helper
+
+`adapt.py` remains read-only. The separate `governed_write.py` helper plans and
+executes only a typed, explicitly scoped local governance operation. It is not
+an MCP capability and does not approve its own action. The caller supplies an
+existing Gate 1 declaration bound to the exact preview digest, approved root,
+source/extraction and required paths. Synthetic approvals in tests are fixtures,
+not real Human approval or certification.
+
+```text
+python -B TOOLS/governed_write.py preview --instance ABSOLUTE_INSTANCE --request request.json --json
+python -B TOOLS/governed_write.py execute --instance ABSOLUTE_INSTANCE --request request.json --approval exact-gate1.json --json
+python -B TOOLS/governed_write.py inspect --instance ABSOLUTE_INSTANCE --operation-id OP_ID --manifest-sha256 SHA256 --json
+python -B TOOLS/governed_write.py recover --instance ABSOLUTE_INSTANCE --operation-id OP_ID --manifest-sha256 SHA256 --approval current-recovery.json --json
+```
+
+The request declares exact source identity/version, timestamp, approval reference,
+canonical DEC/INT/ER/CD/HO identities, explicit requirements/business items/ACs,
+source-section mappings, per-line coverage and existing-record comparison review.
+The mechanical adapter supports UTF-8 text with single-line source quote excerpts;
+semantic completeness and genuine Human identity remain governed review inputs.
+Candidate relationships stay DRAFT and grant no work assignment or QA authority.
+
+An incomplete `.adapt-operations/OWNER.json` blocks ordinary state, doctor and
+next-action consumption. Per-file replacement plus a durable prepared manifest,
+live OS mutex, exact before/input hashes, commit evidence and HEAD epoch provide
+bounded reconciliation; they do not make the filesystem a multi-file transaction.
+Recovery accepts only an explicit current instruction for that same prepared
+operation and observed state, writes missing records and skips completed bytes.
+There is no automatic repair, rollback, new-source replay or lock override.
+Legacy incomplete state without exact declared obligations is unverifiable.
+
+Windows replacements hold actual parent handles without delete sharing and verify
+the approved root identity; POSIX replacements use held directory descriptors.
+Controlled local ownership and supported filesystem behavior remain required.
+These application checks are not an OS sandbox or a hostile-storage guarantee.
+

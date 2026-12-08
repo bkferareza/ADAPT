@@ -31,4 +31,4 @@ Examples: Authentication, User Management, API, UI, Data, Reporting, Integration
 
 ## Notes
 
-Business items are the unit of work that Directors assign to workcells. They must link to at least one accepted requirement. BI-IDs follow format BI-NNN.
+Business items are the unit of work that Directors assign to workcells. A DRAFT candidate may link to DRAFT requirements in the same reviewed source extraction, or to existing accepted ACTIVE requirements with valid source provenance. Every reference must resolve; every functional requirement needs business-item coverage. DRAFT relationships grant no assignment authority. Before a business item becomes ACTIVE or is assigned, its required requirements must be accepted ACTIVE records under the applicable Director authority. BI-IDs follow format BI-NNN.
