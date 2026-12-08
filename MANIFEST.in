@@ -1,5 +1,6 @@
 include ADAPT/MCP/README.md
 include ADAPT/TOOLS/supporting_modules/state_reader.py
+include ADAPT/TOOLS/supporting_modules/operation_guard.py
 recursive-include ADAPT/MCP/adapt_mcp *.py
 recursive-include ADAPT/MCP/adapt_mcp/distribution *
 global-exclude __pycache__ *.pyc

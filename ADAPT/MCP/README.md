@@ -115,11 +115,21 @@ or uncontrolled ancestor ownership require additional host controls and review.
 Concurrent authorized updates can produce a bounded failure; the next call reads
 afresh. The runtime does not certify semantic governance correctness.
 
+The shared read-only guard checks only the fixed `.adapt-operations/OWNER.json`
+and `HEAD.json` paths, each bounded to 8,192 bytes through the same actual-handle
+checks. A prepared or interrupted governed operation blocks state consumption.
+The completed-operation epoch must remain unchanged across the Control Plane
+read. Missing metadata permits legacy observation; it does not certify that an
+older undeclared operation completed. Malformed, linked or unavailable metadata
+fails closed. The runtime never creates metadata or performs recovery.
+
 ## Build and remove
 
 Build in an isolated disposable checkout with the pinned build requirements in
 `pyproject.toml`: `python -m build --no-isolation`. Packaging includes runtime code,
-the exact shared reader, metadata and generic documentation/configuration only.
+the exact shared reader and read-only operation guard, metadata and generic
+documentation/configuration only. Governed writer and recovery engines are
+excluded from the MCP package.
 It excludes instances, company sources, credentials, maintenance directories,
 development evidence and tests. Preserve and verify a package asset inventory
 and hashes before distribution.

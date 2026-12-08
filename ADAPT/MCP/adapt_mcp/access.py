@@ -18,6 +18,10 @@ class AccessError(ValueError):
     """An intentionally non-sensitive access/configuration error."""
 
 
+class MissingArtifact(AccessError):
+    """Genuine absence, distinguished internally from unsafe/unavailable reads."""
+
+
 @dataclass(frozen=True)
 class RootBinding:
     path: Path
@@ -57,10 +61,14 @@ def canonical_path(value):
     return path
 
 
-def reject_links(path):
+def reject_links(path, missing_ok=False):
     for item in (path, *path.parents):
         try:
             info = item.lstat()
+        except FileNotFoundError:
+            if missing_ok:
+                continue
+            raise MissingArtifact("Artifact is unavailable") from None
         except OSError:
             raise AccessError("Artifact is unavailable") from None
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
@@ -110,6 +118,8 @@ def windows_handles(path, binding=None):
             handle = create(str(item), 0x80000000 if is_file else 0x80,
                             1 if is_file else 3, None, 3, 0x02200000, None)
             if handle == ctypes.c_void_p(-1).value:
+                if ctypes.get_last_error() in {2, 3}:
+                    raise MissingArtifact("Artifact is unavailable")
                 raise AccessError("Artifact is unavailable")
             handles.append(handle)
             tag = AttributeTag()
@@ -180,11 +190,13 @@ def posix_handles(path, binding=None):
             os.close(descriptor)
 
 
-def read_exact(path, ceiling, binding=None):
-    reject_links(path)
+def read_exact(path, ceiling, binding=None, missing_ok=False):
+    reject_links(path, missing_ok=missing_ok)
     handles = windows_handles if os.name == "nt" else posix_handles
+    opened = False
     try:
         with handles(path, binding) as fd:
+            opened = True
             before = os.fstat(fd)
             if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
                 raise AccessError("Unsupported artifact type")
@@ -208,8 +220,16 @@ def read_exact(path, ceiling, binding=None):
             if (now.st_dev, now.st_ino) != (after.st_dev, after.st_ino):
                 raise AccessError("Artifact changed during read")
             return bytes(data)
+    except MissingArtifact:
+        if opened:
+            raise AccessError("Artifact changed during read") from None
+        raise
     except AccessError:
         raise
+    except FileNotFoundError:
+        if opened:
+            raise AccessError("Artifact changed during read") from None
+        raise MissingArtifact("Artifact is unavailable") from None
     except (OSError, ValueError):
         raise AccessError("Artifact is unavailable") from None
 
@@ -246,3 +266,18 @@ def read_control_plane(root):
     data = read_exact(root.path.joinpath(*ARTIFACT), MAX_INPUT, binding=root)
     root.validate()
     return data
+
+
+def read_operation_metadata(root, reference):
+    """Read only fixed guard metadata through the same actual-handle boundary."""
+    if reference not in {".adapt-operations/OWNER.json", ".adapt-operations/HEAD.json"}:
+        raise AccessError("Unsupported operation metadata")
+    root.validate()
+    try:
+        return read_exact(root.path.joinpath(*reference.split("/")), 8192,
+                          binding=root, missing_ok=True)
+    except MissingArtifact:
+        # Ancestors/root were checked and the attempted opened path was absent.
+        # A permission, link, malformed type or other OS error never becomes None.
+        root.validate()
+        return None

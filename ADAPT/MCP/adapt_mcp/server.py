@@ -8,7 +8,7 @@ import sys
 sys.dont_write_bytecode = True
 
 from . import __version__
-from .access import AccessError, load_root, read_control_plane
+from .access import AccessError, load_root, read_control_plane, read_operation_metadata
 
 MAX_PAYLOAD = 64 * 1024
 MAX_PUBLIC_ERROR = 1024
@@ -38,10 +38,14 @@ def payload_bytes(state):
 
 def get_state(root):
     try:
+        reader = parser_module()
+        metadata_reader = lambda reference: read_operation_metadata(root, reference)
+        token = reader.operation_guard.check(root.path, metadata_reader)
         document = read_control_plane(root).decode("utf-8-sig", errors="strict")
-        state = parser_module().parse_state(document)
+        state = reader.parse_state(document)
         if len(payload_bytes(state)) > MAX_PAYLOAD:
             raise AccessError("Control Plane exceeds output limit")
+        reader.operation_guard.ensure_unchanged(root.path, token, metadata_reader)
         return {"controlPlane": state}
     except (AccessError, OSError, UnicodeError, ValueError):
         # Parser exceptions may contain document fields: never forward them.
