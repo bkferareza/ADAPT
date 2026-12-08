@@ -4,7 +4,8 @@ Status: INCORPORATED_CANDIDATE_NOT_ISSUED
 Issued baseline: ADAPT-FW-0010 at 6eb830b138a970f0308bc9ab72be659e4b0ce956
 Runtime package: adapt-mcp 0.1.0
 Combined regression and final package qualification: PENDING
-OS-enforced network-denial validation: PENDING_MANUAL_EXECUTION
+Original OS-enforced requirement: SUPERSEDED_BY_REVISED_SECURITY_REQUIREMENT
+Historical AppContainer qualification: NOT_QUALIFIED / DEFERRED
 Publication: NOT_PERFORMED
 
 This independent personal-framework candidate incorporates context lifecycle
@@ -21,14 +22,14 @@ The successor label changes the three exact recovery compatibility gates and
 their manifest hashes without changing those gates into ranges or release
 authentication. Historical tooling framework_version ADAPT-FW-0002 is unchanged.
 
-Focused synthetic checks establish their recorded behavior only. Earlier SDK,
-Codex and package evidence remains bound to its actual commit/package hash;
-final assets must be rebuilt and requalified. The Human Owner must manually run
-the prepared final packaged runtime under the authorized temporary AppContainer
-network-denial test. Actual network denial, local MCP success, exact package
-identity/SHA256, fixture preservation, profile removal and original permission
-restoration must all be verified before combined publication. No mandatory
-criterion is waived by candidate preparation or package availability.
+The original mandatory OS-enforced network-denial requirement is
+SUPERSEDED_BY_REVISED_SECURITY_REQUIREMENT under the explicit Human Owner
+revision in FW0011_SECURITY_REQUIREMENT_REVISION.md. Historical AppContainer
+qualification is NOT_QUALIFIED / DEFERRED; failed attempts and verified cleanup
+are preserved. Revised mandatory standard-user/network-independent checks and
+focused revalidation of the Windows event-loop correction are recorded with
+final release assets. Original candidate qualification metadata is historical;
+no earlier failed test is reclassified as PASS.
 
 Future scaffolds receive these prospective contracts and hash-verified tools.
 Existing instances are not updated or repaired automatically. Assess installed

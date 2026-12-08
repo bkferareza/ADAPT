@@ -130,6 +130,33 @@ async def serve(root):
         await server.run(read, SafeWriter(write), server.create_initialization_options())
 
 
+def run_stdio(root):
+    """Use local IOCP wakeups on Windows, without a TCP self-pipe listener."""
+    import anyio
+    if sys.platform != "win32":
+        anyio.run(serve, root)
+        return
+    import threading
+    import winloop
+
+    failures = []
+
+    def worker():
+        try:
+            anyio.run(serve, root, backend_options={"loop_factory": winloop.new_event_loop})
+        except BaseException as error:
+            failures.append(error)
+
+    # Winloop's main-thread signal wakeup uses Python's TCP socketpair fallback.
+    # Its supported worker-thread mode uses IOCP instead. The main thread keeps
+    # Python's normal KeyboardInterrupt handling; EOF normally joins the worker.
+    thread = threading.Thread(target=worker, name="adapt-mcp-stdio", daemon=True)
+    thread.start()
+    thread.join()
+    if failures:
+        raise failures[0]
+
+
 def main(argv=None):
     # No arbitrary argparse error can echo a user-supplied path or huge argument.
     args = sys.argv[1:] if argv is None else argv
@@ -139,8 +166,7 @@ def main(argv=None):
     logging.disable(logging.CRITICAL)
     try:
         root = load_root(args[1])
-        import anyio
-        anyio.run(serve, root)
+        run_stdio(root)
         return 0
     except KeyboardInterrupt:
         return 0

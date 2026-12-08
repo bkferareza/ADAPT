@@ -16,13 +16,36 @@ Windows x64, Python 3.11.4; official MCP Python SDK 2.3.0; installed Codex CLI
 in integration evidence. POSIX handle support is implemented but requires
 platform-specific qualification before a supported release claim.
 
-This package is an engineering candidate. Package availability does not certify
-the combined framework, complete Human acceptance, or adopt fixes into instances.
+Package availability does not complete Human acceptance or adopt fixes into
+existing instances. Release identity and qualification are recorded in the
+release asset manifest and acceptance evidence.
+
+The required security model is local STDIO, network-independent application
+operation and authorized read-only artifact access under a standard user token.
+Normal installation and operation require no administrator privileges,
+AppContainer profile, ACL changes, firewall changes or execution-policy changes.
+Privileged qualification harnesses are not part of the distribution.
+
+On Windows, the pinned Winloop backend runs in a worker thread, using local IOCP
+wakeups. This avoids the standard event loop's temporary loopback TCP listener
+for its self-pipe. The main thread retains normal KeyboardInterrupt handling.
+There is no network transport or configuration option enabling one.
+
+The original mandatory OS-denial qualification was superseded by the Human
+Owner's revised security requirement. Historical AppContainer qualification is
+NOT_QUALIFIED / DEFERRED; failed tests remain failures. Optional OS sandboxing
+belongs to the deploying organization's security policy. Application checks and
+finite runtime observation do not establish a universal OS security boundary.
+The connected AI client's inference traffic is outside this MCP server's
+network guarantees. Company deployment requires organizational software,
+security, AI usage and data-handling approval.
 
 ## Install outside the checkout
 
 Use a dedicated local Python 3.11 x64 virtual environment outside the inspected
-instance. No AI-client upgrade is required. Obtain the wheel, the accompanying
+instance in a user-writable directory. No elevation or AI-client upgrade is
+required. Run these commands directly; no unsigned `.ps1` script or execution-
+policy change is required. Obtain the wheel, the accompanying
 `requirements-runtime-windows-py311.lock`, and the release SHA256 manifest.
 Verify those hashes first. In PowerShell, using explicit executable paths:
 

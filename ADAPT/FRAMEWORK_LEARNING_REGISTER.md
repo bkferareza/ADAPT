@@ -6,6 +6,14 @@ Release Image Status: INCORPORATED_CANDIDATE_NOT_ISSUED
 Issued Baseline: ADAPT-FW-0010
 Issuance Status: NOT_PERFORMED
 
+Security acceptance revision, 2026-12-08: the Human Owner explicitly supersedes
+mandatory OS-enforced M01 network denial with the standard-user application
+checks in VALIDATION/FW0011_SECURITY_REQUIREMENT_REVISION.md. Historical
+AppContainer qualification remains NOT_QUALIFIED / DEFERRED; failed tests are
+not promoted to PASS. The unissued FLC-014 runtime includes the focused Windows
+event-loop correction established by the revised no-listener check. Exact
+publication and acceptance identities are retained with the release evidence.
+
 ## Purpose
 
 The framework-level record of framework-learning candidates and the Framework Maintainer's disposition of each, and the single declaration of the current framework version. Scaffolding copies that version into every new instance as `VERSION:`.

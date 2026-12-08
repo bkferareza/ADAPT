@@ -16,7 +16,12 @@
   "stateCompatibility": "21 ordered literal string fields",
   "adoption": "EXPLICIT_LOCAL_CONFIGURATION_REQUIRED",
   "qaCertification": "NOT_CLAIMED",
-  "combinedFrameworkStatus": "INCORPORATED_CANDIDATE_NOT_ISSUED",
-  "combinedQualification": "FULL_REGRESSION_AND_FINAL_PACKAGE_QUALIFICATION_PENDING",
-  "osNetworkDenialValidation": "PENDING_MANUAL_EXECUTION"
+  "combinedFrameworkStatus": "PROSPECTIVE_SOURCE_IMAGE",
+  "combinedQualification": "SEE_RELEASE_ACCEPTANCE_EVIDENCE",
+  "osNetworkDenialValidation": "SUPERSEDED_BY_REVISED_SECURITY_REQUIREMENT",
+  "historicalAppContainerQualification": "NOT_QUALIFIED / DEFERRED",
+  "securityModel": "LOCAL_STDIO_NETWORK_INDEPENDENT_STANDARD_USER_APPLICATION_GUARDS",
+  "windowsEventLoop": "winloop==0.8.4 worker thread / IOCP",
+  "normalOperationRequiresElevation": false,
+  "normalOperationRequiresHostSecurityChanges": false
 }
