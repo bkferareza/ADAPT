@@ -15,19 +15,19 @@
     "supporting_modules/intake_transition.py": "af5acdf4f200711aadc492559a583c6db30f9ea673c27adac31b48626641fa49"
   },
   "instance_files": {
-    "VALIDATION/recovery_preflight.py": "9c6520f4759fe5f3147edd38c096b4dd473e8ca42e6245d69ad90e7c3426374f",
+    "VALIDATION/recovery_preflight.py": "9ed86012ca30643edb48eb9d5843a56e24c8ff2d1f00d52f256342016fc227fe",
     "VALIDATION/recovery_assembly.py": "131993a79b4745d75401c80244b021f743b3a987f4824b95f833bec4e86e9153",
     "VALIDATION/recovery_runtime.py": "8eba37224d41db0c86b1a0d08a232300a3accaa797896b47be5ea5039e799bf6",
     "VALIDATION/recovery_structural.py": "c364dc14856fa1de354e8c649d24770772c33a6bae37df340c8ada10e600e578",
     "VALIDATION/recovery_supervised.py": "8c88b15c75f10f501b27a8b1c1fb13aef99adbb35007a4e97130999475bfc0ee",
-    "VALIDATION/recovery_authority.py": "4ffd418d49fd254899457cde89f2d10856c2bcae1a0c266f010a839251ecfd49",
+    "VALIDATION/recovery_authority.py": "c4697cff2bd5d2fe189dad4ebd8526a4ed5b64aca10318ef2bcbb3692902da5c",
     "VALIDATION/recovery_plan_review.py": "100ce0bffc5942538c00d14c1c9b5299d84c7158c8ec3a7dd9d5f89c94614da2",
     "VALIDATION/recovery_execution.py": "c51e7a16bfaa3af5c19a1eb31db96d08190436a0acfa62c7299121562265ea2c",
-    "VALIDATION/recovery_operational.py": "09eb3c643558f26b2a997f056c82e794364f6e23c3fd23172aef1ed2658ec99f"
+    "VALIDATION/recovery_operational.py": "5e86219c4e17357fd26242c71b44974650f18750abfcfc273876a01f1a5cf3f7"
   },
   "recovery_distribution": "HUMAN_GOVERNED_RECOVERY_REQUIRES_INSTANCE_AUTHORIZATION",
   "recovery_capabilities": {
-    "proposed_framework": "ADAPT-FW-0010",
+    "proposed_framework": "ADAPT-FW-0011",
     "authorization": "HUMAN_SUPERVISED",
     "production_execution": false,
     "adopted": false,
@@ -46,5 +46,5 @@
     "operational_entry": "NORMAL_ADAPT_INTERACTION_EXPLICIT_HUMAN_APPROVAL",
     "technical_writer_available": true
   },
-  "release_framework_version": "ADAPT-FW-0010"
+  "release_framework_version": "ADAPT-FW-0011"
 }
