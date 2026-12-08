@@ -8,6 +8,20 @@ The control plane is the authoritative live state of the ADAPT instance. It is t
 
 ---
 
+## Multi-artifact completion integrity
+
+The recorded 21 fields retain their exact schema. A multi-artifact transition
+is not completed solely because this file was written. While the shared
+`.adapt-operations/OWNER.json` exists, ordinary state consumption and dispatch
+must STOP, including when supporting gaps, evidence or handoffs are missing but
+the Control Plane has already advanced. Corrupt or unreadable protocol metadata
+also fails closed. The read-only guard binds the complete read to an unchanged
+`HEAD.json` epoch before and after observation. The writer releases ownership
+only after verifying every declared afterimage, commit evidence and final epoch.
+Recovery requires a separate exact scoped instruction and preserves completed
+writes. Metadata absence is not proof that arbitrary historical records are
+complete. These rules add no field, approval gate or multi-file atomicity claim.
+
 ## Field Classes
 
 Every field below belongs to exactly one class. The class determines who may write it. Where

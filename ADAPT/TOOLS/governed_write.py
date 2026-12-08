@@ -8,6 +8,7 @@ sys.dont_write_bytecode = True
 from supporting_modules import guarded_operations as tx
 from supporting_modules import operation_guard as guard
 from supporting_modules import source_promotion as promotion
+from supporting_modules import intake_transition as intake
 
 
 def load(path, maximum=tx.MAX_ARTIFACT):
@@ -20,6 +21,7 @@ def main(argv=None):
     parser.add_argument("action", choices=["preview", "execute", "inspect", "recover"])
     parser.add_argument("--instance", type=Path, required=True)
     parser.add_argument("--request", type=Path)
+    parser.add_argument("--kind", choices=["SOURCE_PROMOTION", "INTAKE_TRANSITION"], default="SOURCE_PROMOTION")
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--operation-id")
     parser.add_argument("--manifest-sha256")
@@ -29,7 +31,8 @@ def main(argv=None):
         if args.action in {"preview", "execute"}:
             if args.request is None or args.operation_id or args.manifest_sha256:
                 raise tx.OperationError("The operation request and exact action arguments are required")
-            plan = promotion.plan_promotion(args.instance, load(args.request))
+            planner = promotion.plan_promotion if args.kind == "SOURCE_PROMOTION" else intake.plan_transition
+            plan = planner(args.instance, load(args.request))
             if args.action == "preview":
                 if args.approval is not None:
                     raise tx.OperationError("Preview does not consume an approval declaration")

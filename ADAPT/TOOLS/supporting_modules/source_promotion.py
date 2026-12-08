@@ -60,8 +60,8 @@ def document(root, reference):
         raise tx.OperationError("Canonical artifact is not UTF-8") from None
 
 
-def rows(root, key):
-    reference, heading, fields, id_field = TABLES[key]
+def rows(root, key, descriptor=None):
+    reference, heading, fields, id_field = descriptor if descriptor is not None else TABLES[key]
     text = document(root, reference)
     body = re.sub(r"<!--.*?-->", "", op.section(text, heading), flags=re.S)
     header = next((line for line in body.splitlines() if line.lstrip().startswith("|")), "")
@@ -83,10 +83,10 @@ def cell(value):
     return "".join(result)
 
 
-def append_rows(root, key, additions):
-    reference, heading, fields, id_field = TABLES[key]
+def append_rows(root, key, additions, descriptor=None):
+    reference, heading, fields, id_field = descriptor if descriptor is not None else TABLES[key]
     text = document(root, reference)
-    current = rows(root, key)
+    current = rows(root, key, descriptor)
     indexed = {row[id_field]: row for row in current}
     new = []
     for row in additions:
@@ -132,6 +132,23 @@ def update_control_plane(root, changes):
     after = op.reader.parse_state(result)
     tx.require(after == {**values, **changes}, "Control Plane replacement changed unrelated values")
     return result.encode("utf-8")
+
+
+def director_state(root):
+    """Admit a resolved, consistent unassigned Director state, never grant it."""
+    state = op.state(root)
+    tx.require(all(op.resolved(value) for value in state.values())
+               and all(state[field] in allowed for field, allowed in op.ENUMS.items()),
+               "Control Plane contains unresolved or unsupported values")
+    tx.require(state["CurrentAuthority"] == "Director Lane" and state["Blocked"] == "NO"
+               and state["ActiveBlockers"] == "NONE" and state["ExecutionReadiness"] != "BLOCKED"
+               and state["CurrentPhase"] not in {"BLOCKED", "EXECUTION"}
+               and all(state[name] == "NONE" for name in ["ActiveWorkcell", "ActiveHandoff", "ActiveMilestone", "ActiveCycle"]),
+               "Applicable unblocked and unassigned Director authority is required")
+    # CP-C03 requires a named milestone for READY. These bounded lane operations
+    # do not run an active milestone, so READY here would be contradictory.
+    tx.require(state["ExecutionReadiness"] != "READY", "READY requires an active milestone; inconsistent state is refused")
+    return state
 
 
 def source_header(data, version, previous_version):
@@ -245,9 +262,7 @@ def plan_promotion(root, request):
     ids = request["ids"]
     exact(ids, ["decision", "intake", "evidence", "delta", "handoff"], "Promotion record identities must be explicit")
     for key, prefix in [("decision", "DEC"), ("intake", "INT"), ("evidence", "ER"), ("delta", "CD"), ("handoff", "HO")]:identity(ids[key], prefix)
-    state = op.state(root)
-    tx.require(state["CurrentAuthority"] == "Director Lane" and state["Blocked"] == "NO"
-               and all(state[name] == "NONE" for name in ["ActiveWorkcell", "ActiveHandoff", "ActiveMilestone", "ActiveCycle"]), "Promotion lane/state authority is not applicable")
+    state = director_state(root)
     identity_headers = op.headers(document(root, DL + "DIRECTOR_IDENTITY.md").replace("\r\n", "\n"), ["HUMAN_OWNER", "ROLE", "WORKCELL_TYPE"])
     tx.require(identity_headers["ROLE"] == "Director" and identity_headers["WORKCELL_TYPE"] == "Director Lane" and identity_headers["HUMAN_OWNER"] != "NONE", "Director identity is not initialized")
     existing = {key: rows(root, key) for key in TABLES}

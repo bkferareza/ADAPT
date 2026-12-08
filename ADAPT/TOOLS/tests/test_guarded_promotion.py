@@ -151,6 +151,20 @@ class PromotionTests(unittest.TestCase):
         with self.assertRaises(ValueError):tx.prepare(self.root,plan,{})
         self.assertFalse((self.root/guard.META_DIR).exists())
 
+    def test_contradictory_stop_values_invalid_enums_and_unresolved_state_refuse(self):
+        original = (self.root / tx.CP).read_bytes()
+        for changes in [{'ActiveBlockers':'BLK-999'}, {'ExecutionReadiness':'BLOCKED'}, {'CurrentPhase':'BLOCKED'},
+                        {'Blocked':'YES'}, {'ExecutionReadiness':'READY'}, {'RoutingMode':'UNRECOGNIZED'},
+                        {'ProjectName':'{{UNRESOLVED}}'}]:
+            (self.root / tx.CP).write_bytes(promotion.update_control_plane(self.root, changes))
+            before = self.inventory()
+            with self.assertRaises(ValueError):promotion.plan_promotion(self.root, self.request)
+            self.assertEqual(before, self.inventory())
+            self.assertFalse((self.root / guard.META_DIR).exists())
+            (self.root / tx.CP).write_bytes(original)
+        (self.root / tx.CP).write_bytes(promotion.update_control_plane(self.root, {'ExecutionReadiness':'NOT_READY'}))
+        self.assertTrue(promotion.plan_promotion(self.root, self.request)['payload']['facts']['initialBasis'])
+
     def test_source_hash_duplicate_ids_and_scope_are_rejected(self):
         variants=[]
         request=copy.deepcopy(self.request);request['sourceSha256']='0'*64;variants.append(request)

@@ -287,6 +287,10 @@ source-section mappings, per-line coverage and existing-record comparison review
 The mechanical adapter supports UTF-8 text with single-line source quote excerpts;
 semantic completeness and genuine Human identity remain governed review inputs.
 Candidate relationships stay DRAFT and grant no work assignment or QA authority.
+This minimal source adapter supports newly extracted requirement/BI/AC graphs
+and exact matching DRAFT row reuse. It refuses extensions of accepted ACTIVE
+rows, including new BI links to accepted requirements; those remain separately
+reviewed contract operations and must not be inferred from this helper's scope.
 
 An incomplete `.adapt-operations/OWNER.json` blocks ordinary state, doctor and
 next-action consumption. Per-file replacement plus a durable prepared manifest,
@@ -302,3 +306,26 @@ the approved root identity; POSIX replacements use held directory descriptors.
 Controlled local ownership and supported filesystem behavior remain required.
 These application checks are not an OS sandbox or a hostile-storage guarantee.
 
+The same protocol handles a bounded gap-routing intake:
+
+```text
+python -B TOOLS/governed_write.py preview --kind INTAKE_TRANSITION --instance ABSOLUTE_INSTANCE --request intake.json --json
+python -B TOOLS/governed_write.py execute --kind INTAKE_TRANSITION --instance ABSOLUTE_INSTANCE --request intake.json --approval exact-director-scope.json --json
+```
+
+The intake request binds the current registered source SHA256, a fresh ordinary
+context pack, explicit DEC/INT/ER/CD records, one to one hundred classified gaps,
+and two unique handoffs, exactly one requesting fresh context. Every gap has a
+named blocking item and explicit route; framework gaps route to the Framework
+Maintainer. The exact approval declaration uses `gate: DIRECTOR_SCOPE`; it is a
+trusted record of existing Director authority, not a new Human gate. The plan
+preserves prior rows and unrelated Control Plane fields. It records intake and
+supervised routing only, with no gap resolution, product execution or QA claim.
+
+Prepare the complete obligations before mutation. If DEC, INT, evidence, delta,
+one handoff and a premature Control Plane update were persisted while mandatory
+gap rows and the other handoff are missing, OWNER blocks ordinary readers.
+Inspect and separately authorize recovery of that exact manifest and observed
+hashes. The shared engine writes only missing afterimages, preserving completed
+bytes and timestamps. An operation without sealed prior obligations cannot be
+reconstructed or certified by this helper. No second transaction engine exists.

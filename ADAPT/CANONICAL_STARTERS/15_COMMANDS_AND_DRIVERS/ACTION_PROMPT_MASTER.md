@@ -9,6 +9,21 @@ This is the master entry point for any ADAPT session. Read this document fully b
 
 ---
 
+## Incomplete multi-artifact operations
+
+Before consuming the Control Plane or dispatching an ordinary action, inspect
+the shared local `.adapt-operations/OWNER.json` and `HEAD.json` protocol using
+the read-only operation guard. An existing OWNER, malformed or unreadable
+metadata, or a completed-state epoch change during the read requires STOP and
+inspection of that exact prepared operation. Do not dispatch, treat a premature
+Control Plane update as completed state, start a competing operation, delete the
+owner, or infer completion from some written records. Only separately authorized
+bounded recovery may reconcile the sealed before/after obligations. Re-read
+current state and authority after verified recovery. Genuine metadata absence
+alone does not certify legacy records or grant execution authority.
+
+This integrity check adds no approval gate, automatic repair or dispatcher.
+
 ## Human-facing chat response contract (all actions)
 
 The conversation is the primary interface for the human operator. Every role,

@@ -3,15 +3,16 @@
   "framework_version": "ADAPT-FW-0002",
   "files": {
     "adapt.py": "b86eee3f0667bda819d836ed50ed5b9c6b6a51834a44f158d8540c253df4e6c8",
-    "README.md": "a4aa5bd4b1f2effb641adc15236781fc1936d54fbdc02156ae820f975fa0bef5",
+    "README.md": "f4fb9cde6f02e98b7b271dd3533ad270be8f5648c26e2ba300cbc5dc55968f74",
     "supporting_modules/__init__.py": "80955242325b35a9f4e5ad4a1a1ed6ab75d108fd72a7ed1605d5023ca2db3deb",
     "supporting_modules/instance_inventory.json": "efe3357642cdd7df00f8d4bcab13c8415e6373390b812be78169d2b52f9c0f75",
     "supporting_modules/operator.py": "7683b288a3a74a0403df0464aabf9654560a35194080d4cbd0445af4f80e10fc",
     "supporting_modules/state_reader.py": "8a7ecbd5510dd63a0cb8e981f08c4000e071b79df1ac819b05c20d29f42cbf83",
-    "governed_write.py": "74ad8b6e539ecbcc2e81557f5b78498db3452c2811a0ffc21dd0e3ef57184ac1",
+    "governed_write.py": "db7fab82ec1e173705a1830acab10a8c53fa638c8e1076a2cc01dc15a075eaa5",
     "supporting_modules/operation_guard.py": "1d348cdf262a62561b28dc00977740d556ed66af439b59769c0e8fa7ba5cc424",
     "supporting_modules/guarded_operations.py": "16485ffdf2a8fbf39a5966067b7a4dd07695ee6f10491cfde0225227921eb733",
-    "supporting_modules/source_promotion.py": "d67d1ed99a31c45547f0f1974b9eca72809a874000344327fec67a59846f6a43"
+    "supporting_modules/source_promotion.py": "dfe0b9569688e2c62e1c684ca3a81844ca1696e8b4d2a03ca3847a9a16c63701",
+    "supporting_modules/intake_transition.py": "af5acdf4f200711aadc492559a583c6db30f9ea673c27adac31b48626641fa49"
   },
   "instance_files": {
     "VALIDATION/recovery_preflight.py": "9c6520f4759fe5f3147edd38c096b4dd473e8ca42e6245d69ad90e7c3426374f",
