@@ -69,20 +69,22 @@ scope. Use disposable synthetic fixtures for validation.
 
 ## Scoped Codex registration
 
-Use a separate profile file such as `ADAPT_M01.config.toml` in the existing Codex
-home; review local client configuration support before using it. Do not replace
-the user's global `config.toml`. No credentials belong in the profile:
+Pass the MCP server definition as a command-local override. For the installed
+Codex CLI, using the same override shape exercised by the native app-server
+integration test:
 
-```toml
-[mcp_servers.adapt]
-command = 'D:/Tools/adapt-mcp-0.1.0/Scripts/adapt-mcp.exe'
-args = ['--config', 'D:/Tools/adapt-mcp-config/trusted.json']
+```powershell
+$adaptMcp = 'mcp_servers={adapt_m01={command="D:/Tools/adapt-mcp-0.1.0/Scripts/adapt-mcp.exe",args=["--config","D:/Tools/adapt-mcp-config/trusted.json"],enabled=true,startup_timeout_sec=30}}'
+codex -c $adaptMcp
 ```
 
-Then launch `codex --profile ADAPT_M01`. The installed client also supports
-command-local `-c` MCP server overrides and `codex exec --ignore-user-config
---ephemeral` for isolated validation. Actual tool discovery and invocation must
-be tested; a registration listing alone is insufficient.
+The tested native integration surface launches `codex app-server --stdio
+--strict-config -c $adaptMcp -c analytics.enabled=false -c features.apps=false`
+and uses its initialize, ephemeral thread, MCP discovery and tool-call APIs.
+The validation override used the test's transparent STDIO proxy around the
+packaged runtime. No inference turn or persistent client configuration was
+needed. Keep credentials out of these settings. Actual tool discovery and
+invocation must be tested; a registration listing alone is insufficient.
 
 ## Bounds and security limits
 
