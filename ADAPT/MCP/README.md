@@ -1,4 +1,30 @@
-# ADAPT MCP 0.1.0
+# ADAPT MCP 0.2.0
+
+The `0.2.0` runtime exposes three read-only STDIO tools by default:
+`adapt_state`, `adapt_capabilities` and `adapt_scaffold_plan`. See
+[MCP_PREPARATION.md](MCP_PREPARATION.md) for current schemas, operator-controlled
+bindings, limits and examples. The separate operator CLI remains documented in
+[SCAFFOLD_CLI.md](SCAFFOLD_CLI.md). An explicitly operator-authorized version 3
+launch may additionally expose `adapt_scaffold_create` for one exact reviewed
+preview and one attempt. See [MCP_CREATION.md](MCP_CREATION.md) for the operator
+procedure, authority boundaries and replay/recovery limits.
+
+For one installation across independent projects, see
+[MULTI_INSTANCE.md](MULTI_INSTANCE.md). Use a separate operator-controlled profile
+per launch. Pinned FW-0011 path rules retain external governance storage; no
+in-project placement or client-controlled switching is added.
+
+Install, upgrade or uninstall using [INSTALLATION.md](INSTALLATION.md). This MCP
+package is released independently under `ADAPT-MCP-0.2.0`; pinned framework
+ADAPT-FW-0011 and the published MCP 0.1.0 assets remain unchanged. See
+[RELEASE_NOTES_0.2.0.md](RELEASE_NOTES_0.2.0.md) and verify release asset hashes.
+
+## Released 0.1.0 reference
+
+The following reference describes the published M01 runtime and its installation
+assets. Its version 1 launch configuration and adapt_state contract remain
+compatible with 0.2.0. Use the current installation documentation and matching
+0.2.0 package assets for the additional capabilities.
 
 One local STDIO capability, `adapt_state`, reads exactly one launch-approved local
 fixture instance. Its arguments must be `{}`. The sole successful structured-data
@@ -167,3 +193,12 @@ Do not remove or modify the inspected fixture as part of uninstallation.
 
 Future MCP capabilities, updates, installers, multi-instance management,
 automatic governance and full framework externalization are outside this package.
+
+# Deterministic scaffold CLI
+
+The 0.2.0 package adds a separate installed `adapt-scaffold` CLI for
+mechanical preview, explicit operator creation and validation. See
+[SCAFFOLD_CLI.md](SCAFFOLD_CLI.md) for parameters, pending semantic responsibilities
+and safety limits. M02.2 additionally exposes read-only capability discovery and
+scaffold preview through MCP.
+This package release does not adopt or migrate any existing instance.

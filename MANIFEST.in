@@ -1,4 +1,10 @@
 include ADAPT/MCP/README.md
+include ADAPT/MCP/SCAFFOLD_CLI.md
+include ADAPT/MCP/MCP_PREPARATION.md
+include ADAPT/MCP/MCP_CREATION.md
+include ADAPT/MCP/MULTI_INSTANCE.md
+include ADAPT/MCP/INSTALLATION.md
+include ADAPT/MCP/RELEASE_NOTES_0.2.0.md
 include ADAPT/TOOLS/supporting_modules/state_reader.py
 include ADAPT/TOOLS/supporting_modules/operation_guard.py
 recursive-include ADAPT/MCP/adapt_mcp *.py

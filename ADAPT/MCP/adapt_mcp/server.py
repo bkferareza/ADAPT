@@ -1,4 +1,4 @@
-"""One STDIO capability. Trusted launch configuration is the only target input."""
+"""Read-only by default; one explicitly operator-pinned scaffold creation path."""
 
 import json
 import logging
@@ -9,6 +9,9 @@ sys.dont_write_bytecode = True
 
 from . import __version__
 from .access import AccessError, load_root, read_control_plane, read_operation_metadata
+from .launch import LaunchBinding, load_launch
+from . import preparation
+from .scaffold import parameter_schema
 
 MAX_PAYLOAD = 64 * 1024
 MAX_PUBLIC_ERROR = 1024
@@ -74,6 +77,8 @@ class SafeWriter:
                                       error=types.ErrorData(code=item.message.error.code,
                                                             message="Invalid or unsupported MCP request"))
             item = replace(item, message=safe)
+        if len(item.message.model_dump_json(by_alias=True, exclude_unset=True).encode('utf-8')) > preparation.MAX_WIRE_OUTPUT_BYTES:
+            raise AccessError('MCP response frame exceeds limit')
         await self.stream.send(item)
 
     async def aclose(self):
@@ -87,46 +92,137 @@ class SafeWriter:
         return await self.stream.__aexit__(*args)
 
 
+class BoundedInput:
+    """Bound UTF-8 frame allocation before the SDK parses requests."""
+    def __init__(self, stream):
+        self.stream = stream
+
+    def readline(self):
+        line = self.stream.readline(preparation.MAX_WIRE_BYTES + 1)
+        if len(line) > preparation.MAX_WIRE_BYTES:
+            raise AccessError('MCP request frame exceeds limit')
+        return line.decode('utf-8')
+
+
+def tool_definitions(fields, creation_enabled=False):
+    state_output = {"type": "object", "required": ["controlPlane"], "additionalProperties": False,
+                    "properties": {"controlPlane": {"type": "object", "required": list(fields),
+                                    "additionalProperties": False,
+                                    "properties": {f: {"type": "string"} for f in fields}}}}
+    sha_schema = {'type': 'string', 'pattern': '^[a-f0-9]{64}$'}
+    plan_properties = {
+        'parameters': parameter_schema(), 'frameworkVersion': {'type': 'string'}, 'templateIdentity': sha_schema,
+        'workspaceIdentity': {'type': 'object', 'required': ['path', 'device', 'inode'], 'additionalProperties': False,
+                              'properties': {'path': {'type': 'string', 'maxLength': 1024},
+                                             'device': {'type': 'integer'}, 'inode': {'type': 'integer'}}},
+        'fileInventory': {'type': 'object', 'maxProperties': preparation.MAX_PLAN_FILES, 'additionalProperties': sha_schema},
+        'directories': {'type': 'array', 'maxItems': preparation.MAX_PLAN_FILES, 'items': {'type': 'string', 'maxLength': 1024}},
+        'conflicts': {'type': 'array', 'maxItems': preparation.scaffold.MAX_ENTRIES, 'items': {'type': 'string', 'maxLength': 1024}},
+        'pendingResponsibilities': {'type': 'array', 'maxItems': 8, 'items': {'type': 'string', 'maxLength': 1024}},
+        'previewIdentity': sha_schema, 'canProceed': {'type': 'boolean'},
+        'semanticInitialization': {'type': 'string', 'const': 'PENDING_HUMAN_OR_AI_REVIEW'},
+        'mcpScaffoldMutationSupported': {'type': 'boolean', 'const': creation_enabled}}
+    plan_output = {'type': 'object', 'additionalProperties': False, 'required': list(plan_properties), 'properties': plan_properties}
+    cap_properties = {key: {'type': kind} for key, kind in {
+        'runtimeVersion': 'string', 'frameworkVersion': 'string', 'frameworkCommit': 'string',
+        'deploymentModes': 'array', 'routingChoices': 'array', 'initializationSchema': 'object',
+        'mcpInitializationSchema': 'object', 'operatorBoundParameters': 'array', 'scaffoldCapabilities': 'array',
+        'mcpScaffoldCapabilities': 'array', 'mcpScaffoldMutationSupported': 'boolean', 'limits': 'object', 'limitations': 'array'}.items()}
+    if creation_enabled:
+        cap_properties['creationAuthorization'] = {'type': 'object'}
+    cap_output = {'type': 'object', 'required': list(cap_properties), 'additionalProperties': False, 'properties': cap_properties}
+    definitions = [
+        ('adapt_state', 'Read the launch-approved instance Control Plane; returned state grants no execution authority.', preparation.EMPTY_SCHEMA, state_output),
+        ('adapt_capabilities', 'Discover installed runtime and shared scaffold capabilities; no mutation or execution authority.', preparation.EMPTY_SCHEMA, cap_output),
+        ('adapt_scaffold_plan', 'Read-only mechanical scaffold preview for the single operator-bound workspace and project. No filesystem roots in arguments; never creates an instance.',
+         parameter_schema(include_paths=False), plan_output)]
+    if creation_enabled:
+        from .creation import CREATE_SCHEMA
+        validation = {'type': 'object', 'additionalProperties': False,
+                      'required': ['mechanicalValidation', 'semanticInitialization', 'files', 'frameworkVersion'],
+                      'properties': {'mechanicalValidation': {'const': 'PASS'}, 'semanticInitialization': {'const': 'PENDING'},
+                                     'files': {'type': 'integer', 'minimum': 1, 'maximum': preparation.MAX_PLAN_FILES},
+                                     'frameworkVersion': {'type': 'string'}}}
+        properties = {'status': {'const': 'CREATED_VALIDATED'}, 'previewIdentity': sha_schema,
+                      'frameworkVersion': {'type': 'string'}, 'target': {'type': 'string', 'maxLength': 1024},
+                      'validation': validation, 'attemptState': {'const': 'SUCCEEDED'},
+                      'pendingResponsibilities': plan_properties['pendingResponsibilities'], 'relaunchForState': {'type': 'boolean'}}
+        definitions.append(('adapt_scaffold_create',
+            'Create and validate only the exact operator-authorized full CLI preview. One attempt per launch; no replacement paths, parameters or approval flags.',
+            CREATE_SCHEMA, {'type': 'object', 'additionalProperties': False, 'required': list(properties), 'properties': properties}))
+    return definitions
+
+
+def dispatch_tool(binding, raw):
+    if (type(raw) is not dict or set(raw) - {'name', 'arguments', '_meta'} or
+            'arguments' not in raw or type(raw['arguments']) is not dict or
+            len(json.dumps(raw, ensure_ascii=False).encode('utf-8')) > preparation.MAX_ARGUMENT_BYTES):
+        raise AccessError('Invalid or oversized tool arguments')
+    name, arguments = raw.get('name'), raw['arguments']
+    if name == 'adapt_scaffold_create':
+        if binding.creation is None:
+            raise AccessError('Creation is unavailable in this read-only launch')
+        return binding.creation.execute(binding, arguments)
+    if name == 'adapt_scaffold_plan':
+        return preparation.scaffold_plan(binding, arguments)
+    if arguments:
+        raise AccessError('Tool requires an empty arguments object')
+    if name == 'adapt_capabilities':
+        return preparation.capabilities(binding)
+    if name == 'adapt_state':
+        if binding.instance is None:
+            raise AccessError('No initialized instance was bound at launch; no Control Plane state is available')
+        binding.validate()
+        return get_state(binding.instance)
+    raise AccessError('Unsupported ADAPT tool')
+
+
 async def serve(root):
+    import anyio
     import mcp_types as types
     from mcp.server.lowlevel import Server
     from mcp.server.stdio import stdio_server
 
     fields = parser_module().FIELDS
-    schema = {"type": "object", "properties": {}, "additionalProperties": False}
-    output = {"type": "object", "required": ["controlPlane"], "additionalProperties": False,
-              "properties": {"controlPlane": {"type": "object", "required": list(fields),
-                              "additionalProperties": False,
-                              "properties": {f: {"type": "string"} for f in fields}}}}
+    binding = root if isinstance(root, LaunchBinding) else LaunchBinding(instance=root)
 
     async def list_tools(ctx, params):
         return types.ListToolsResult(tools=[types.Tool(
-            name="adapt_state", description="Read the launch-approved instance Control Plane; returned state grants no execution authority.",
-            inputSchema=schema, outputSchema=output,
-            annotations=types.ToolAnnotations(readOnlyHint=True, destructiveHint=False,
-                                              idempotentHint=True, openWorldHint=False))])
+            name=name, description=description, inputSchema=schema, outputSchema=output,
+            annotations=types.ToolAnnotations(readOnlyHint=name != 'adapt_scaffold_create', destructiveHint=False,
+                                              idempotentHint=name != 'adapt_scaffold_create', openWorldHint=False))
+            for name, description, schema, output in tool_definitions(fields, binding.creation is not None)])
 
     async def call_tool(ctx, params):
         # Inspect original params as SDK models may default omitted arguments to None.
-        raw = ctx.params
-        if (params.name != "adapt_state" or not isinstance(raw, dict)
-                or set(raw) - {"name", "arguments", "_meta"}
-                or "arguments" not in raw or type(raw["arguments"]) is not dict
-                or raw["arguments"]):
-            return types.CallToolResult(isError=True, content=[types.TextContent(
-                type="text", text="Only adapt_state with an empty arguments object is supported")])
         try:
-            result = get_state(root)
+            if params.name == 'adapt_scaffold_create':
+                # Keep the event loop responsive so concurrent calls reach the
+                # non-blocking per-launch lock and are rejected, never retried.
+                result = await anyio.to_thread.run_sync(dispatch_tool, binding, ctx.params, abandon_on_cancel=False)
+            else:
+                result = dispatch_tool(binding, ctx.params)
             return types.CallToolResult(content=[types.TextContent(type="text", text=json.dumps(
                 result, ensure_ascii=False, separators=(",", ":")))], structuredContent=result)
-        except AccessError:
+        except (ValueError, OSError, KeyError, TypeError, RuntimeError):
+            # Only static public errors; never forward filenames, project text or raw engine exceptions.
+            if params.name == 'adapt_state':
+                message = 'Control Plane is unavailable, invalid, changed, or exceeds limits'
+            elif params.name == 'adapt_scaffold_plan':
+                message = ('Scaffold preview requires a trusted version 2 launch binding'
+                           if binding.paths is None else 'Scaffold preview is invalid, conflicts with its launch binding, or exceeds limits')
+            elif params.name == 'adapt_scaffold_create':
+                message = ('Creation is unavailable in this read-only launch' if binding.creation is None else
+                           'Creation failed, is already consumed or running, or its operator-approved preview is invalid; no automatic retry')
+            else:
+                message = 'Invalid, unsupported or oversized ADAPT tool request'
             return types.CallToolResult(isError=True, content=[types.TextContent(
-                type="text", text="Control Plane is unavailable, invalid, changed, or exceeds limits")])
+                type="text", text=message)])
 
     server = Server("adapt-mcp", version=__version__, on_list_tools=list_tools, on_call_tool=call_tool)
     # Explicitly remove the SDK's default tracing middleware. No telemetry exporter/provider.
     server.middleware.clear()
-    async with stdio_server() as (read, write):
+    async with stdio_server(stdin=anyio.wrap_file(BoundedInput(sys.stdin.buffer))) as (read, write):
         await server.run(read, SafeWriter(write), server.create_initialization_options())
 
 
@@ -165,7 +261,7 @@ def main(argv=None):
         return 2
     logging.disable(logging.CRITICAL)
     try:
-        root = load_root(args[1])
+        root = load_launch(args[1])
         run_stdio(root)
         return 0
     except KeyboardInterrupt:

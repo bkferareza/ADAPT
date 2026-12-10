@@ -249,7 +249,7 @@ class RuntimeChecks(unittest.TestCase):
             process.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
             process.stdin.flush()
             tools = request("tools/list")["result"]["tools"]
-            self.assertEqual([t["name"] for t in tools], ["adapt_state"])
+            self.assertEqual([t["name"] for t in tools], ["adapt_state", "adapt_capabilities", "adapt_scaffold_plan"])
             for _ in range(10):
                 result = request("tools/call", {"name": "adapt_state", "arguments": {}})["result"]
                 self.assertFalse(result.get("isError", False), result)
