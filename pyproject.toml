@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adapt-mcp"
-version = "0.1.0"
-description = "Local read-only ADAPT Control Plane MCP runtime"
+version = "0.2.0"
+description = "Local ADAPT MCP runtime and operator-authorized scaffolding"
 readme = "ADAPT/MCP/README.md"
 requires-python = ">=3.11"
 dependencies = ["mcp==2.3.0", "winloop==0.8.4; sys_platform == 'win32'"]
@@ -13,10 +13,11 @@ classifiers = ["Programming Language :: Python :: 3", "Operating System :: Micro
 
 [project.scripts]
 adapt-mcp = "adapt_mcp.server:main"
+adapt-scaffold = "adapt_mcp.scaffold:main"
 
 [tool.setuptools]
 packages = ["adapt_mcp"]
 package-dir = {adapt_mcp = "ADAPT/MCP/adapt_mcp"}
 
 [tool.setuptools.package-data]
-adapt_mcp = ["distribution/*"]
+adapt_mcp = ["distribution/*", "scaffold_data/**/*", "scaffold_data/*"]
