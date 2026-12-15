@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adapt-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local ADAPT MCP runtime and operator-authorized scaffolding"
 readme = "ADAPT/MCP/README.md"
 requires-python = ">=3.11"
@@ -20,4 +20,4 @@ packages = ["adapt_mcp"]
 package-dir = {adapt_mcp = "ADAPT/MCP/adapt_mcp"}
 
 [tool.setuptools.package-data]
-adapt_mcp = ["distribution/*", "scaffold_data/**/*", "scaffold_data/*"]
+adapt_mcp = ["distribution/*", "scaffold_data/**/*", "scaffold_data/*", "framework_resources.json", "fw0012_framework_resources.json", "fw0012_data/**/*", "fw0012_data/*"]

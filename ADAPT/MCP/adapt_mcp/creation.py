@@ -53,7 +53,7 @@ class CreationAuthorization:
                 if scaffold.sha(read_exact(path, scaffold.MAX_PREVIEW_BYTES)) != self._artifact_hash:
                     raise AccessError('Operator preview artifact changed since launch')
                 binding.validate()
-                engine = scaffold.Scaffold()
+                engine = scaffold.engine_for(binding.selection)
                 current = engine.preview(plan['parameters'])
                 binding.validate()
                 if current != plan or current['canProceed'] is not True:
@@ -97,11 +97,12 @@ def load_creation(specification, binding):
     plan = json.loads(raw, object_pairs_hook=strict_object)
     if type(plan) is not dict or plan.get('planSha256') != specification['previewIdentity']:
         raise AccessError('Operator preview identity mismatch')
-    params = scaffold.Scaffold().parameters(plan['parameters'])
+    engine = scaffold.engine_for(binding.selection)
+    params = engine.parameters(plan['parameters'])
     if any(params[key] != binding.paths[key] for key in scaffold.PATH_PARAMETERS):
         raise AccessError('Operator preview does not match the single launch binding')
     binding.validate()
-    current = scaffold.Scaffold().preview(params)
+    current = engine.preview(params)
     binding.validate()
     if current != plan or plan.get('canProceed') is not True:
         raise AccessError('Operator preview is stale, modified or conflicting')
