@@ -137,7 +137,7 @@ discovery, promotion, decisions, approvals and onboarding remain human/AI work.
 |---|---|
 | UTF-8 request frame, including newline | 32 KiB |
 | Decoded tool-call envelope | 8 KiB UTF-8 |
-| Initialization property | 1â€“1024 characters |
+| Initialization property | 1-1024 characters |
 | Preview inventory | 512 files |
 | Structured result | 128 KiB compact UTF-8 |
 | Entire outgoing MCP response frame | 512 KiB UTF-8 |
