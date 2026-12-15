@@ -1,5 +1,9 @@
 # Shared deterministic tools (M03.2)
 
+This document retains the corresponding M03 slice design rationale. Current
+release selection, arrangements and operator procedures are defined in
+[RESOURCE_ARRANGEMENTS.md](RESOURCE_ARRANGEMENTS.md) and [INSTALLATION.md](INSTALLATION.md).
+
 Runtime: 0.3.0. Pinned framework: ADAPT-FW-0011.
 
 The installed runtime already supplied exact build-time copies of the canonical

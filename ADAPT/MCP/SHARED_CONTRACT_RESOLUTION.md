@@ -1,5 +1,9 @@
 # Shared contract resolution (M03.3)
 
+This document retains the corresponding M03 slice design rationale. Current
+release selection, arrangements and operator procedures are defined in
+[RESOURCE_ARRANGEMENTS.md](RESOURCE_ARRANGEMENTS.md) and [INSTALLATION.md](INSTALLATION.md).
+
 Runtime: 0.3.0. Framework remains ADAPT-FW-0011.
 This opt-in development slice keeps every existing scaffold artifact and local
 standalone execution path intact. It grants no approval, migration or mutation

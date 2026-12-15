@@ -1,5 +1,9 @@
 # Shared framework resource foundation (M03.1)
 
+This document retains the corresponding M03 slice design rationale. Current
+release selection, arrangements and operator procedures are defined in
+[RESOURCE_ARRANGEMENTS.md](RESOURCE_ARRANGEMENTS.md) and [INSTALLATION.md](INSTALLATION.md).
+
 Runtime: `0.3.0` (provisional M03 target: `0.3.0`).
 Baseline: published `ADAPT-MCP-0.2.0`, commit
 `48f7245d93c654b5c0512e5c2865466b51ddd068`.

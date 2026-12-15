@@ -1,6 +1,11 @@
 # Installed deterministic scaffold foundation (M02.1)
 
-Runtime: `adapt-mcp 0.2.0`.
+Runtime: `adapt-mcp 0.3.0`.
+
+The default FW-0011 examples remain compatible. For explicit FW-0012 standalone
+or shared-runtime selection and version-bound configuration, use
+[RESOURCE_ARRANGEMENTS.md](RESOURCE_ARRANGEMENTS.md). No existing instance is adopted.
+
 Pinned canonical framework: ADAPT-FW-0011, published commit
 `e60a08d90b08c6cf232339391c4069a23c91513e`.
 This package is released independently of the framework. No existing instance is adopted or migrated.
