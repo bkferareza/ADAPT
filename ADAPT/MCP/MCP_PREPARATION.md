@@ -1,11 +1,16 @@
 # MCP preparation tools (M02.2)
 
-Runtime `0.2.0`, released independently of its pinned framework.
+Runtime `0.3.0`, released independently of its pinned framework.
+
+The default FW-0011 examples remain compatible. For explicit FW-0012 standalone
+or shared-runtime selection and version-bound configuration, use
+[RESOURCE_ARRANGEMENTS.md](RESOURCE_ARRANGEMENTS.md). No existing instance is adopted.
+
 This document describes read-only version 1/2 launches. Explicitly authorized
 version 3 creation launches are documented in [MCP_CREATION.md](MCP_CREATION.md).
 Pinned scaffold resources: ADAPT-FW-0011 at
 `e60a08d90b08c6cf232339391c4069a23c91513e`. No dependency changes from M02.1.
-Use the matching 0.2.0 wheel in a dedicated standard-user Python 3.11
+Use the matching 0.3.0 wheel in a dedicated standard-user Python 3.11
 environment with the existing pinned Windows runtime dependencies. Installation
 needs no host security changes. Normal start remains:
 
@@ -132,7 +137,7 @@ discovery, promotion, decisions, approvals and onboarding remain human/AI work.
 |---|---|
 | UTF-8 request frame, including newline | 32 KiB |
 | Decoded tool-call envelope | 8 KiB UTF-8 |
-| Initialization property | 1–1024 characters |
+| Initialization property | 1-1024 characters |
 | Preview inventory | 512 files |
 | Structured result | 128 KiB compact UTF-8 |
 | Entire outgoing MCP response frame | 512 KiB UTF-8 |

@@ -21,11 +21,13 @@ def bounded(result):
 
 def capabilities(binding=None):
     # Validate the installed bundle before advertising its pinned version.
-    scaffold.Scaffold().templates()
+    selection = (binding.selection or (binding.framework.record() if binding.framework and binding.framework.framework_use else None)) if binding else None
+    engine = scaffold.engine_for(selection)
+    engine.templates()
     creation = binding.creation if binding is not None else None
     result = {
-        'runtimeVersion': __version__, 'frameworkVersion': scaffold.FRAMEWORK_VERSION,
-        'frameworkCommit': scaffold.FRAMEWORK_COMMIT,
+        'runtimeVersion': __version__, 'frameworkVersion': engine.framework_version,
+        'frameworkCommit': scaffold.FrameworkResources(engine.framework_version).framework_commit,
         'deploymentModes': list(scaffold.MODES), 'routingChoices': list(scaffold.ROUTING),
         'initializationSchema': scaffold.parameter_schema(),
         'mcpInitializationSchema': scaffold.parameter_schema(include_paths=False),
@@ -56,7 +58,7 @@ def scaffold_plan(binding, arguments):
         raise AccessError('Scaffold preview requires a trusted version 2 launch binding')
     scaffold.validate_fields(arguments, include_paths=False)
     binding.validate()
-    plan = scaffold.Scaffold().preview({**binding.paths, **arguments})
+    plan = scaffold.engine_for(binding.selection).preview({**binding.paths, **arguments})
     binding.validate()
     if len(plan['inventory']) > MAX_PLAN_FILES:
         raise AccessError('Scaffold inventory exceeds limit')

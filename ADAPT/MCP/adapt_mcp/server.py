@@ -12,6 +12,8 @@ from .access import AccessError, load_root, read_control_plane, read_operation_m
 from .launch import LaunchBinding, load_launch
 from . import preparation
 from .scaffold import parameter_schema
+from .framework_resources import FRAMEWORK_VERSION
+from .shared_tools import SharedTools, verified_reader
 
 MAX_PAYLOAD = 64 * 1024
 MAX_PUBLIC_ERROR = 1024
@@ -19,19 +21,7 @@ MAX_DIAGNOSTIC = 4096
 
 
 def parser_module():
-    try:
-        # The wheel packages the exact shared source under this private name.
-        from . import state_reader
-        return state_reader
-    except ImportError:
-        # Source execution uses the sole repository implementation, never target code.
-        import importlib.util
-        from pathlib import Path
-        source = Path(__file__).resolve().parents[2] / "TOOLS/supporting_modules/state_reader.py"
-        spec = importlib.util.spec_from_file_location("adapt_mcp_shared_state_reader", source)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
+    return verified_reader(FRAMEWORK_VERSION)
 
 
 def payload_bytes(state):
@@ -39,9 +29,10 @@ def payload_bytes(state):
     return json.dumps(state, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
-def get_state(root):
+def get_state(root, *, framework_version=FRAMEWORK_VERSION, framework_binding=None):
     try:
-        reader = parser_module()
+        provider = SharedTools(framework_version, root, framework_binding)
+        reader = provider.reader
         metadata_reader = lambda reference: read_operation_metadata(root, reference)
         token = reader.operation_guard.check(root.path, metadata_reader)
         document = read_control_plane(root).decode("utf-8-sig", errors="strict")
@@ -49,6 +40,7 @@ def get_state(root):
         if len(payload_bytes(state)) > MAX_PAYLOAD:
             raise AccessError("Control Plane exceeds output limit")
         reader.operation_guard.ensure_unchanged(root.path, token, metadata_reader)
+        provider.validate()
         return {"controlPlane": state}
     except (AccessError, OSError, UnicodeError, ValueError):
         # Parser exceptions may contain document fields: never forward them.
@@ -73,9 +65,10 @@ class SafeWriter:
         import mcp_types as types
         from dataclasses import replace
         if isinstance(item.message, types.JSONRPCError):
+            from .framework_binding import public_error
             safe = types.JSONRPCError(jsonrpc="2.0", id=item.message.id,
                                       error=types.ErrorData(code=item.message.error.code,
-                                                            message="Invalid or unsupported MCP request"))
+                                                            message=public_error(item.message.error.message)))
             item = replace(item, message=safe)
         if len(item.message.model_dump_json(by_alias=True, exclude_unset=True).encode('utf-8')) > preparation.MAX_WIRE_OUTPUT_BYTES:
             raise AccessError('MCP response frame exceeds limit')
@@ -173,7 +166,8 @@ def dispatch_tool(binding, raw):
         if binding.instance is None:
             raise AccessError('No initialized instance was bound at launch; no Control Plane state is available')
         binding.validate()
-        return get_state(binding.instance)
+        return get_state(binding.instance, framework_version=binding.framework.framework_version if binding.framework else FRAMEWORK_VERSION,
+                         framework_binding=binding.framework)
     raise AccessError('Unsupported ADAPT tool')
 
 
@@ -219,7 +213,32 @@ async def serve(root):
             return types.CallToolResult(isError=True, content=[types.TextContent(
                 type="text", text=message)])
 
-    server = Server("adapt-mcp", version=__version__, on_list_tools=list_tools, on_call_tool=call_tool)
+    resource_handlers = {}
+    if binding.framework is not None and binding.framework.resolution_mode != 'STANDALONE':
+        from .framework_binding import CONSUMERS, PREFIX, FrameworkConflict
+        from mcp.shared.exceptions import MCPError
+
+        async def list_resources(ctx, params):
+            binding.validate()
+            return types.ListResourcesResult(resources=[types.Resource(uri=binding.framework.prefix + name, name=name,
+                description='Exact pinned framework reference bundle; grants no authority', mimeType='application/json')
+                for name in CONSUMERS])
+
+        async def read_resource(ctx, params):
+            try:
+                if type(ctx.params) is not dict or 'uri' not in ctx.params or set(ctx.params) - {'uri', '_meta'}:
+                    raise FrameworkConflict('INVALID_FRAMEWORK_RESOURCE_REQUEST')
+                binding.validate()
+                bundle = binding.framework.read_uri(ctx.params['uri'], binding.instance)
+                return types.ReadResourceResult(contents=[types.TextResourceContents(uri=params.uri,
+                    mimeType='application/json', text=json.dumps(bundle, ensure_ascii=False, separators=(',', ':')))])
+            except FrameworkConflict as error:
+                raise MCPError(-32602, str(error)) from None
+            except (ValueError, OSError, KeyError, TypeError):
+                raise MCPError(-32602, 'FRAMEWORK_RESOURCE_UNAVAILABLE_OR_INVALID') from None
+
+        resource_handlers = {'on_list_resources': list_resources, 'on_read_resource': read_resource}
+    server = Server("adapt-mcp", version=__version__, on_list_tools=list_tools, on_call_tool=call_tool, **resource_handlers)
     # Explicitly remove the SDK's default tracing middleware. No telemetry exporter/provider.
     server.middleware.clear()
     async with stdio_server(stdin=anyio.wrap_file(BoundedInput(sys.stdin.buffer))) as (read, write):

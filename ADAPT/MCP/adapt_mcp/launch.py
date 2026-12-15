@@ -16,8 +16,18 @@ class LaunchBinding:
     project: RootBinding | None = None
     target: RootBinding | None = None
     creation: object | None = None
+    framework: object | None = None
+    selection: dict | None = None
 
     def validate(self):
+        if self.selection is not None:
+            from .framework_binding import FrameworkBinding
+            FrameworkBinding.load(self.selection)
+        if self.framework is not None:
+            if self.instance is None:
+                raise AccessError('Shared framework requires an instance binding')
+            self.instance.validate()
+            self.framework.validate()
         for root in (self.workspace, self.project, self.target):
             if root is not None:
                 root.validate()
@@ -42,7 +52,29 @@ def load_launch(config_path):
             raise AccessError('Invalid trusted launch configuration')
         if config['schemaVersion'] == 1:
             return LaunchBinding(instance=load_root(config_path))
+        if config['schemaVersion'] == 4:
+            if set(config) != {'schemaVersion', 'instanceRoot', 'frameworkBinding'}:
+                raise AccessError('Shared launch requires an explicit framework binding')
+            instance = bind_directory(config['instanceRoot'])
+            if path.is_relative_to(instance.path):
+                raise AccessError('Trusted configuration must be outside the instance')
+            from .framework_binding import FrameworkBinding
+            framework = FrameworkBinding.load(config['frameworkBinding'])
+            if framework.resolution_mode == 'STANDALONE':
+                from .shared_instance import instance_selection
+                if instance_selection(instance.path) != framework.record():
+                    raise AccessError('Conflicting candidate bindings')
+            else:
+                framework.bundle('state-inspection', instance)
+            return LaunchBinding(instance=instance, framework=framework)
         expected = {'schemaVersion', 'scaffoldBinding'}
+        selection = config.get('frameworkSelection')
+        if 'frameworkSelection' in config:
+            from .scaffold import engine_for
+            if type(selection) is not dict:
+                raise AccessError('Explicit candidate framework selection is required')
+            engine_for(selection)
+            expected.add('frameworkSelection')
         if config['schemaVersion'] == 3:
             expected.add('creationAuthorization')
         if config['schemaVersion'] not in {2, 3} or set(config) != expected:
@@ -70,7 +102,7 @@ def load_launch(config_path):
         # the same engine parameter validator on every plan call.
         paths = {**paths, 'workspace': str(workspace.path), 'projectDirectory': str(project.path),
                  'document': str(document), 'target': str(target)}
-        binding = LaunchBinding(instance=existing, paths=paths, workspace=workspace, project=project, target=existing)
+        binding = LaunchBinding(instance=existing, paths=paths, workspace=workspace, project=project, target=existing, selection=selection)
         if config['schemaVersion'] == 3:
             from dataclasses import replace
             from .creation import load_creation

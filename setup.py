@@ -23,7 +23,7 @@ class BuildWithSharedReader(build_py):
                        str(Path(self.build_lib) / 'adapt_mcp/distribution/MCP_CREATION.md'))
         self.copy_file(str(Path(__file__).parent / 'ADAPT/MCP/MULTI_INSTANCE.md'),
                        str(Path(self.build_lib) / 'adapt_mcp/distribution/MULTI_INSTANCE.md'))
-        for document in ('INSTALLATION.md', 'RELEASE_NOTES_0.2.0.md'):
+        for document in ('INSTALLATION.md', 'RELEASE_NOTES_0.3.0.md', 'SHARED_FRAMEWORK_RESOURCES.md', 'SHARED_DETERMINISTIC_TOOLS.md', 'SHARED_CONTRACT_RESOLUTION.md', 'RESOURCE_ARRANGEMENTS.md'):
             self.copy_file(str(Path(__file__).parent / 'ADAPT/MCP' / document),
                            str(Path(self.build_lib) / 'adapt_mcp/distribution' / document))
         framework = Path(__file__).parent / 'ADAPT'
@@ -42,6 +42,17 @@ class BuildWithSharedReader(build_py):
             'frameworkVersion': 'ADAPT-FW-0011',
             'frameworkCommit': 'e60a08d90b08c6cf232339391c4069a23c91513e',
             'files': identities}, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+        candidate = framework / 'FRAMEWORK_RELEASES/FW0012'
+        candidate_manifest = json.loads((candidate / 'RESOURCE_MANIFEST.json').read_text('utf-8'))
+        candidate_output = Path(self.build_lib) / 'adapt_mcp/fw0012_data'
+        for reference, expected in candidate_manifest['files'].items():
+            source = candidate / reference if (candidate / reference).is_file() else framework / reference
+            if source.is_symlink() or hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+                raise ValueError('FW-0012 resource identity mismatch: ' + reference)
+            destination = candidate_output / reference
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(source.read_bytes())
+        (candidate_output / 'RESOURCE_MANIFEST.json').write_bytes((candidate / 'RESOURCE_MANIFEST.json').read_bytes())
 
     @staticmethod
     def scaffold_sources(framework):

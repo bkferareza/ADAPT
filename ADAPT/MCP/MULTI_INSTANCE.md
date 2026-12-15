@@ -1,6 +1,11 @@
 # One installation, independent projects (M02.4)
 
-Runtime **0.2.0**; canonical resources pinned to
+Runtime **0.3.0**; canonical resources pinned to
+
+The default FW-0011 examples remain compatible. For explicit FW-0012 standalone
+or shared-runtime selection and version-bound configuration, use
+[RESOURCE_ARRANGEMENTS.md](RESOURCE_ARRANGEMENTS.md). No existing instance is adopted.
+
 ADAPT-FW-0011. One installed runtime can serve multiple projects through separate
 operator-controlled launch profiles, with one target per launch. No new MCP tool,
 workspace discovery, dynamic switching or second approval mechanism is added.
@@ -47,7 +52,7 @@ offline installation, use the approved runtime wheelhouse:
 ```powershell
 python -m venv D:\Tools\adapt-mcp
 & D:\Tools\adapt-mcp\Scripts\python.exe -m pip install --no-index --find-links D:\Downloads\wheelhouse --require-hashes -r D:\Downloads\requirements-runtime-windows-py311.lock
-& D:\Tools\adapt-mcp\Scripts\python.exe -m pip install --no-index --no-deps D:\Downloads\adapt_mcp-0.2.0-py3-none-any.whl
+& D:\Tools\adapt-mcp\Scripts\python.exe -m pip install --no-index --no-deps D:\Downloads\adapt_mcp-0.3.0-py3-none-any.whl
 ```
 
 Use these same executables for every project; do not reinstall per profile. No

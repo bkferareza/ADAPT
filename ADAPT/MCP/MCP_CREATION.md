@@ -1,6 +1,11 @@
 # Operator-authorized MCP scaffold creation (M02.3)
 
-Runtime: **0.2.0**. Pinned framework: ADAPT-FW-0011.
+Runtime: **0.3.0**. Pinned framework: ADAPT-FW-0011.
+
+The default FW-0011 examples remain compatible. For explicit FW-0012 standalone
+or shared-runtime selection and version-bound configuration, use
+[RESOURCE_ARRANGEMENTS.md](RESOURCE_ARRANGEMENTS.md). No existing instance is adopted.
+
 The existing version 1/2 launch formats remain read-only and discover exactly
 adapt_state, adapt_capabilities and adapt_scaffold_plan. Guessing a creation tool
 name or adding an approval flag does not enable mutation.

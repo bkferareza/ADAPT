@@ -16,9 +16,8 @@ import stat
 import sys
 
 from .access import canonical_path, read_exact, reject_links
+from .framework_resources import FrameworkResources, ResourceError, FRAMEWORK_VERSION, FRAMEWORK_COMMIT
 
-FRAMEWORK_VERSION = 'ADAPT-FW-0011'
-FRAMEWORK_COMMIT = 'e60a08d90b08c6cf232339391c4069a23c91513e'
 MODES = ('MODE_A_EXISTING_SOLUTION', 'MODE_B_REQUIREMENTS_ONLY')
 ROUTING = ('PROTECTED_DEFAULT', 'DUAL_WRITE')
 PATH_PARAMETERS = frozenset({'workspace', 'target', 'projectDirectory', 'document'})
@@ -150,21 +149,36 @@ def hold_directory(path):
 
 class Scaffold:
     """One engine shared by preview, explicit CLI create and validation."""
-    def __init__(self, resources=None):
-        self.resources = Path(resources) if resources is not None else Path(__file__).with_name('scaffold_data')
+    def __init__(self, resources=None, *, framework_version=FRAMEWORK_VERSION,
+                 resource_resolution='STANDALONE', framework_use=None):
+        self.framework_version = framework_version
+        self.selection = None
+        directory = 'scaffold_data'
+        if framework_version != FRAMEWORK_VERSION:
+            from .shared_instance import selection
+            from .framework_v12_identity import FW0012_VERSION
+            need(framework_version == FW0012_VERSION, 'Unsupported framework version')
+            self.selection = selection(resource_resolution, framework_use)
+            directory = 'fw0012_data'
+        else:
+            need(resource_resolution == 'STANDALONE' and framework_use is None, 'FW-0011 arrangement is unchanged')
+        self.resources = Path(resources) if resources is not None else Path(__file__).with_name(directory)
+
+    def omissions(self):
+        if self.selection is not None and self.selection['resolutionMode'] == 'SHARED_RUNTIME':
+            from .shared_instance import OMISSIONS
+            return set(OMISSIONS)
+        return set()
 
     def templates(self):
-        root = canonical_path(str(self.resources))
-        manifest = json.loads(read_exact(root / 'RESOURCE_MANIFEST.json', 256 * 1024))
-        need(manifest['frameworkVersion'] == FRAMEWORK_VERSION and
-             manifest['frameworkCommit'] == FRAMEWORK_COMMIT, 'Incompatible pinned framework resources')
-        files = {safe_reference(name): read_exact(root / safe_reference(name), 2 * 1024 * 1024)
-                 for name in manifest['files']}
-        need(all(sha(data) == manifest['files'][name] for name, data in files.items()),
-             'Canonical template identity mismatch')
+        try:
+            resolver = FrameworkResources(self.framework_version, _resource_root=self.resources)
+            files, manifest = resolver.materialization_sources()
+        except ResourceError as error:
+            raise ScaffoldError(str(error)) from None
         versions = re.findall(r'^Current Framework Version: (ADAPT-FW-\d{4})$',
                               files['FRAMEWORK_LEARNING_REGISTER.md'].decode('utf-8'), re.M)
-        need(versions == [FRAMEWORK_VERSION], 'Framework version declaration mismatch')
+        need(versions == [self.framework_version], 'Framework version declaration mismatch')
         inventory = json.loads(files['TOOLS/supporting_modules/instance_inventory.json'])
         tooling = json.loads(files['TOOLS/MANIFEST.json'])
         required = set(inventory['files']) | {'TOOLS/' + p for p in tooling['files']} | set(tooling['instance_files'])
@@ -173,7 +187,12 @@ class Scaffold:
         payload = {**starters, **{'TOOLS/' + name: files['TOOLS/' + name] for name in tooling['files']},
                    **{name: files[name] for name in tooling['instance_files']},
                    'TOOLS/MANIFEST.json': files['TOOLS/MANIFEST.json']}
-        need(required <= set(payload), 'CANONICAL_STARTER_MISSING')
+        if self.selection is not None:
+            payload['.adapt-framework.json'] = encoded(self.selection)
+        omitted = self.omissions()
+        for name in omitted:
+            payload.pop(name)
+        need(required - omitted <= set(payload), 'CANONICAL_STARTER_MISSING')
         for name in payload:
             safe_reference(name)
         directories = set(inventory['directories']) | {'.adapt-operations'}
@@ -181,7 +200,8 @@ class Scaffold:
             directories.update(p.as_posix() for p in Path(name).parents if p.as_posix() != '.')
         for name in directories:
             safe_reference(name)
-        return files, payload, sorted(directories), sha(encoded(manifest))
+        identity = sha(encoded(manifest if self.selection is None else {'manifest': manifest, 'selection': self.selection}))
+        return files, payload, sorted(directories), identity
 
     def parameters(self, supplied):
         validate_fields(supplied)
@@ -207,6 +227,9 @@ class Scaffold:
         need(project.is_dir() and document.is_file() and document.is_relative_to(project), 'Document must be within the explicit project directory')
         need(not target.is_relative_to(project) and not project.is_relative_to(target), 'Project and instance must be separate')
         need(not target.is_relative_to(self.resources.resolve()) and not self.resources.resolve().is_relative_to(target), 'Framework resource target is unauthorized')
+        for directory in ('scaffold_data', 'fw0012_data'):
+            protected = Path(__file__).with_name(directory).resolve()
+            need(not target.is_relative_to(protected) and not protected.is_relative_to(target), 'Framework resource target is unauthorized')
         if supplied['projectType'] not in {'Web App', 'Mobile App', 'API Service', 'Data Pipeline', 'Mixed'}:
             need(supplied['typeJustification'] != 'NONE', 'Free-form project type requires justification')
         # Canonicalize the declared paths; CLI plans contain these exact bindings.
@@ -240,7 +263,7 @@ class Scaffold:
             'NONE', 'Run Director intake', 'NEVER',
             'Mechanical scaffold only; extraction/discovery review pending. Type justification: ' + params['typeJustification'])))
         substitutions = [('PROJECT', 'PROJECT_NAME', params['projectName']),
-                         ('VERSION', 'ADAPT_VERSION', FRAMEWORK_VERSION),
+                         ('VERSION', 'ADAPT_VERSION', self.framework_version),
                          ('INITIALIZED', 'INITIALIZATION_DATE', params['date']),
                          ('LAST_UPDATED', 'DATE', params['date'])]
         for name, data in list(payload.items()):
@@ -275,7 +298,7 @@ class Scaffold:
                          '\nExtraction/review pending; not promoted source truth.\n').encode('utf-8')
         pending = pending_responsibilities(params['deploymentMode'])
         report = {'schemaVersion': 1, 'status': 'MECHANICAL_SCAFFOLD_COMPLETE_SEMANTIC_INITIALIZATION_PENDING',
-                  'frameworkVersion': FRAMEWORK_VERSION, 'frameworkCommit': FRAMEWORK_COMMIT,
+                  'frameworkVersion': self.framework_version, 'frameworkCommit': FrameworkResources(self.framework_version).framework_commit,
                   'templateIdentity': identity, 'parameters': params, 'inputs': inputs, 'pending': pending,
                   'nextCommand': 'Run Director intake', 'sourceMutation': 'NO', 'sourceTruthVersion': 'NONE'}
         payload[REPORT] = ('# ADAPT Startup / Initialization Report\n\nMechanical generation only. No semantic completion, approvals or source promotion claimed.\n\n```json\n' +
@@ -295,10 +318,12 @@ class Scaffold:
         workspace, target = Path(params['workspace']), Path(params['target'])
         before = snapshot(workspace)
         conflicts = sorted(p.relative_to(target).as_posix() for p in target.iterdir()) if target.exists() else []
-        plan = {'schemaVersion': 1, 'frameworkVersion': FRAMEWORK_VERSION, 'parameters': params,
+        plan = {'schemaVersion': 1, 'frameworkVersion': self.framework_version, 'parameters': params,
                 'templateIdentity': identity, 'inputs': inputs, 'before': before,
                 'inventory': {name: sha(data) for name, data in sorted(payload.items())},
                 'directories': directories, 'conflicts': conflicts, 'canProceed': not conflicts}
+        if self.selection is not None:
+            plan['frameworkSelection'] = self.selection
         need(len(encoded(plan)) < MAX_PREVIEW_BYTES, 'Preview exceeds 2 MiB; use a narrower authorized workspace')
         return {**plan, 'planSha256': sha(encoded(plan))}
 
@@ -324,7 +349,7 @@ class Scaffold:
         spec.loader.exec_module(distribution)
         distribution.distribute(self.resources, target, verify=True)
         return {'mechanicalValidation': 'PASS', 'semanticInitialization': 'PENDING',
-                'files': len(payload), 'frameworkVersion': FRAMEWORK_VERSION}
+                'files': len(payload), 'frameworkVersion': self.framework_version}
 
     def create(self, plan, supplied):
         need(isinstance(plan, dict) and plan.get('canProceed') is True, 'Preview cannot proceed')
@@ -372,6 +397,17 @@ class Scaffold:
         return result
 
 
+def engine_for(selection=None):
+    if selection is None:
+        return Scaffold()
+    from .framework_binding import FrameworkBinding
+    from .framework_v12_identity import FW0012_VERSION
+    binding = FrameworkBinding.load(selection)
+    need(binding.framework_version == FW0012_VERSION, 'Explicit FW-0012 scaffold selection required')
+    return Scaffold(framework_version=binding.framework_version, resource_resolution=binding.resolution_mode,
+                    framework_use=binding.framework_use)
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
@@ -380,10 +416,14 @@ def main(argv=None):
     parser.add_argument('command', choices=['preview', 'create', 'validate'])
     parser.add_argument('--parameters', required=True, help='Explicit initialization parameters JSON')
     parser.add_argument('--preview', help='Previously saved preview JSON, required for create')
+    parser.add_argument('--framework-version', default=FRAMEWORK_VERSION)
+    parser.add_argument('--resource-resolution', choices=['STANDALONE', 'SHARED_RUNTIME'], default='STANDALONE')
+    parser.add_argument('--framework-use')
     args = parser.parse_args(argv)
     try:
         params = json.loads(read_exact(canonical_path(args.parameters), 32 * 1024))
-        engine = Scaffold()
+        engine = Scaffold(framework_version=args.framework_version, resource_resolution=args.resource_resolution,
+                          framework_use=args.framework_use)
         if args.command == 'preview':
             result = engine.preview(params)
         elif args.command == 'create':

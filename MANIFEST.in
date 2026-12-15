@@ -4,9 +4,16 @@ include ADAPT/MCP/MCP_PREPARATION.md
 include ADAPT/MCP/MCP_CREATION.md
 include ADAPT/MCP/MULTI_INSTANCE.md
 include ADAPT/MCP/INSTALLATION.md
-include ADAPT/MCP/RELEASE_NOTES_0.2.0.md
+include ADAPT/MCP/RELEASE_NOTES_0.3.0.md
 include ADAPT/TOOLS/supporting_modules/state_reader.py
 include ADAPT/TOOLS/supporting_modules/operation_guard.py
 recursive-include ADAPT/MCP/adapt_mcp *.py
+include ADAPT/MCP/adapt_mcp/framework_resources.json
+include ADAPT/MCP/SHARED_FRAMEWORK_RESOURCES.md
+include ADAPT/MCP/SHARED_DETERMINISTIC_TOOLS.md
+include ADAPT/MCP/SHARED_CONTRACT_RESOLUTION.md
+recursive-include ADAPT/FRAMEWORK_RELEASES/FW0012 *
+include ADAPT/MCP/adapt_mcp/fw0012_framework_resources.json
+include ADAPT/MCP/RESOURCE_ARRANGEMENTS.md
 recursive-include ADAPT/MCP/adapt_mcp/distribution *
 global-exclude __pycache__ *.pyc
