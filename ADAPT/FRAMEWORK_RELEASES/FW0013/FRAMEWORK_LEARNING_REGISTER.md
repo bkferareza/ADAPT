@@ -432,7 +432,9 @@ FW-0012 release image: resource arrangements and compatibility only. Issuance is
 recorded by the immutable ADAPT-FW-0012 repository tag/release; installation does not
 adopt or migrate existing instances.
 
-## Prospective lifecycle entry registration (2026-12-16)
+## Historical lifecycle entry registration (2026-12-16)
+
+The following original scope is preserved for provenance. The 2026-12-17 declaration below supersedes its deferrals for FLC-015 through FLC-017 only.
 
 Human Framework Maintainer Decision, sections 1, 2 and 6, SHA256 00857655074747cc4f1601284fee515634659622b16b7084dba76c5090882605.
 Original retained in lifecycle-entry-20261216/MAINTAINER_DECISION.txt alongside
@@ -448,9 +450,9 @@ No advancement, backport, installation or release is approved.
 
 | FLC-ID | Observed In | Evidence | Novelty Dimensions | Solution-Specific Portion | Proposed Generic Change | Disposition | Decision | Introduced In | Backport | Upgrade Assessment |
 |---|---|---|---|---|---|---|---|---|---|---|
-| FLC-015 | Framework audit A — Existing-target conflict | GROUNDED: COMMAND_REGISTRY row 1 vs DEPLOYMENT_MODES step 4 | EXECUTION_PATH | None | Stop creation and preserve existing targets, route separately authorized assessment and contain B/C | PROMOTED | 2026-12-17 Maintainer bounded declaration. Existing-target stop and separate assessment | ADAPT-FW-0013 | NOT AUTHORIZED | REQUIRED |
-| FLC-016 | Framework audit B — Shared recovery admission | GROUNDED: distribute_tools.py vs recovery_operational._installation | DEPLOYMENT_OR_RUNTIME | None | Verify shared and standalone recovery inventories against the actual arrangement | PROMOTED | 2026-12-17 Maintainer bounded declaration. Standalone installation verification only. Shared evidence is historical | ADAPT-FW-0013 | NOT AUTHORIZED | REQUIRED |
-| FLC-017 | Framework audit C — Transition coverage | GROUNDED: recovery_operational.framework_transition and resource delta | GOVERNANCE_COMBINATION | None | Verify materialized sources, scoped additions, replacements, removals and continuity | PROMOTED | 2026-12-17 Maintainer bounded declaration. Governed standalone FW-0012 adoption and separate handback only | ADAPT-FW-0013 | NOT AUTHORIZED | REQUIRED |
+| FLC-015 | Framework audit A — Existing-target conflict | GROUNDED: COMMAND_REGISTRY row 1 vs DEPLOYMENT_MODES step 4 | EXECUTION_PATH | None | Stop creation and preserve existing targets, route separately authorized assessment and contain B/C | PROMOTED | 2026-12-17 Maintainer bounded declaration. Existing-target stop and separate assessment | ADAPT-FW-0013 | NOT_ELIGIBLE | REQUIRED |
+| FLC-016 | Framework audit B — Shared recovery admission | GROUNDED: distribute_tools.py vs recovery_operational._installation | DEPLOYMENT_OR_RUNTIME | None | Verify shared and standalone recovery inventories against the actual arrangement | PROMOTED | 2026-12-17 Maintainer bounded declaration. Standalone installation verification only. Shared evidence is historical | ADAPT-FW-0013 | NOT_ELIGIBLE | REQUIRED |
+| FLC-017 | Framework audit C — Transition coverage | GROUNDED: recovery_operational.framework_transition and resource delta | GOVERNANCE_COMBINATION | None | Verify materialized sources, scoped additions, replacements, removals and continuity | PROMOTED | 2026-12-17 Maintainer bounded declaration. Governed standalone FW-0012 adoption and separate handback only | ADAPT-FW-0013 | NOT_ELIGIBLE | REQUIRED |
 | FLC-018 | Framework audit D — Discovery ordering | GROUNDED: DEPLOYMENT_MODES and scaffold workflow | EXECUTION_PATH | None | Separate broad environment and requirement-specific discovery from post-materialization validation | DEFERRED | 2026-12-16 Maintainer decision §1. Accepted, deferred to initialization redesign | — | — | — |
 | FLC-019 | Framework audit E — Qualification and action coverage | GROUNDED: SOURCE_AUTHORITY_POLICY and COMMAND_REGISTRY rows 2–4 | GOVERNANCE_COMBINATION | None | Preserve original inputs, qualify requirements and synthesize truth before authorized promotion | DEFERRED | 2026-12-16 Maintainer decision §1. Accepted, deferred to Source Truth and action coverage redesign | — | — | — |
 
@@ -507,5 +509,6 @@ FW13-Q1 and declared this bounded standalone maintenance release. The three
 introduced-in records above supersede the historical development deferrals.
 FW13-Q1 covered human deployment and handback on RC1 only. Process restart
 and ordered continuity were technically qualified. See FW0013.md for limits.
-No publication, tagging, backport or instance authority follows. FLC-018
+NOT_ELIGIBLE is bounded to this release. A separately qualified backport
+requires a new decision. No publication, tagging or instance authority follows. FLC-018
 and FLC-019 remain deferred.
