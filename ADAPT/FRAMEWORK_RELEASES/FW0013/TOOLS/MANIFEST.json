@@ -1,0 +1,51 @@
+{
+  "files": {
+    "README.md": "f4fb9cde6f02e98b7b271dd3533ad270be8f5648c26e2ba300cbc5dc55968f74",
+    "adapt.py": "b86eee3f0667bda819d836ed50ed5b9c6b6a51834a44f158d8540c253df4e6c8",
+    "governed_write.py": "db7fab82ec1e173705a1830acab10a8c53fa638c8e1076a2cc01dc15a075eaa5",
+    "supporting_modules/__init__.py": "80955242325b35a9f4e5ad4a1a1ed6ab75d108fd72a7ed1605d5023ca2db3deb",
+    "supporting_modules/guarded_operations.py": "1a3103c7ef4a8eeae03372bab0206824b10bdc03337bcdc9304f9f3d92257228",
+    "supporting_modules/instance_inventory.json": "c11d8c07c51aee6d2856abd6f25cd9bf7e9f856c4d5b34cc15c1ee7c12cde541",
+    "supporting_modules/intake_transition.py": "af5acdf4f200711aadc492559a583c6db30f9ea673c27adac31b48626641fa49",
+    "supporting_modules/operation_guard.py": "1d348cdf262a62561b28dc00977740d556ed66af439b59769c0e8fa7ba5cc424",
+    "supporting_modules/operator.py": "a6cf5806fb7e41b4756354ac9f29c20e67854d837a762ceec6c70b37e536e1bc",
+    "supporting_modules/source_promotion.py": "dfe0b9569688e2c62e1c684ca3a81844ca1696e8b4d2a03ca3847a9a16c63701",
+    "supporting_modules/state_reader.py": "8a7ecbd5510dd63a0cb8e981f08c4000e071b79df1ac819b05c20d29f42cbf83"
+  },
+  "framework_status": "PROSPECTIVE_FLC_016_NOT_ISSUED",
+  "framework_version": "ADAPT-FW-0002",
+  "instance_files": {
+    "VALIDATION/recovery_assembly.py": "131993a79b4745d75401c80244b021f743b3a987f4824b95f833bec4e86e9153",
+    "VALIDATION/recovery_authority.py": "844a1b8aac4206e8024379e87d38eb53fe1d41d641ab0e3e53eaa0492b1b1a40",
+    "VALIDATION/recovery_execution.py": "c51e7a16bfaa3af5c19a1eb31db96d08190436a0acfa62c7299121562265ea2c",
+    "VALIDATION/recovery_operational.py": "9898f1267ad9b248d8644bc13d2468ada33c8eda25297ed16056b712055a929f",
+    "VALIDATION/recovery_plan_review.py": "100ce0bffc5942538c00d14c1c9b5299d84c7158c8ec3a7dd9d5f89c94614da2",
+    "VALIDATION/recovery_preflight.py": "928643e6948f17f319d29cae170e0cf0d860276bebe37ce19804638807fb83e7",
+    "VALIDATION/recovery_runtime.py": "8eba37224d41db0c86b1a0d08a232300a3accaa797896b47be5ea5039e799bf6",
+    "VALIDATION/recovery_structural.py": "c364dc14856fa1de354e8c649d24770772c33a6bae37df340c8ada10e600e578",
+    "VALIDATION/recovery_supervised.py": "8c88b15c75f10f501b27a8b1c1fb13aef99adbb35007a4e97130999475bfc0ee"
+  },
+  "recovery_capabilities": {
+    "adopted": false,
+    "authorization": "HUMAN_SUPERVISED",
+    "components": [
+      "preflight",
+      "assembly",
+      "runtime",
+      "structural",
+      "supervised",
+      "authority",
+      "plan_review",
+      "execution",
+      "operational"
+    ],
+    "operational_entry": "NORMAL_ADAPT_INTERACTION_EXPLICIT_HUMAN_APPROVAL",
+    "production_execution": false,
+    "proposed_framework": "ADAPT-FW-0011",
+    "python_minimum": "3.10",
+    "technical_writer_available": true
+  },
+  "recovery_distribution": "HUMAN_GOVERNED_RECOVERY_REQUIRES_INSTANCE_AUTHORIZATION",
+  "release_framework_version": "ADAPT-FW-0013",
+  "tooling_version": "1"
+}
