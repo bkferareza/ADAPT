@@ -2,3 +2,4 @@
 ADAPT/TOOLS/** text eol=lf
 ADAPT/VALIDATION/recovery_*.py text eol=lf
 ADAPT/FRAMEWORK_RELEASES/FW0013/** -text
+ADAPT/FRAMEWORK_RELEASES/FW0014/** -text
